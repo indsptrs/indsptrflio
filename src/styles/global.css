@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/* -------------------------------------------------------------------------- */
+/* Self-hosted @font-face declarations (WOFF2, font-display: swap)            */
+/* Expected in public/fonts/:                                                  */
+/* - MonaSansExpanded-Bold.woff2 (700)                                        */
+/* - MonaSansExpanded-ExtraBold.woff2 (800)                                   */
+/* - Satoshi-Medium.woff2 (500)                                               */
+/* - Satoshi-Bold.woff2 (700)                                                 */
+/* - Inter-Regular.woff2 (400)                                                */
+/* - Inter-Medium.woff2 (500)                                                 */
+/* -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Mona Sans Expanded";
+  src: url("/fonts/MonaSansExpanded-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mona Sans Expanded";
+  src: url("/fonts/MonaSansExpanded-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Theme Color Variables (DESIGN.md Section 02)                               */
+/* -------------------------------------------------------------------------- */
+
+:root, [data-theme="dark"] {
+  --ink: #09090B;        /* page background */
+  --surface: #141416;    /* cards, form fields, elevated areas */
+  --line: rgb(255 255 255 / 0.09);
+  --fg: #F4F4F5;         /* primary text */
+  --muted: #A1A1AA;      /* metadata, descriptions */
+  --accent: #5AA9FF;     /* active states, glow, dots, focus ring */
+  --grain-opacity: 0.05;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ink: #FAFAFA;
+  --surface: #FFFFFF;
+  --line: rgb(9 9 11 / 0.10);
+  --fg: #09090B;
+  --muted: #5F5F68;
+  --accent: #1D4ED8;     /* darker so it passes AA on light */
+  --grain-opacity: 0.035;
+  color-scheme: light;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tailwind v4 Inline Theme Mappings (DESIGN.md Section 02, 03, 04)           */
+/* -------------------------------------------------------------------------- */
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+
+  /* Font Families with system fallbacks */
+  --font-display: "Mona Sans Expanded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Spacing Scale (Fibonacci) */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 13px;
+  --spacing-4: 21px;
+  --spacing-5: 34px;
+  --spacing-6: 55px;
+  --spacing-7: 89px;
+  --spacing-8: 144px;
+
+  /* Radius Tokens */
+  --radius-card: 16px;
+  --radius-media: 24px;
+  --radius-pill: 9999px;
+
+  /* Fluid Typography Scale */
+  --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.333rem);
+  --text-xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --text-2xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  --text-3xl: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  --text-hero: clamp(3rem, 1.5rem + 6vw, 6rem);
+}
+
+/* Base Body Styles */
+html {
+  background-color: var(--ink);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--ink);
+  color: var(--fg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}

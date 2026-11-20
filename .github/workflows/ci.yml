@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ v2, master ]
+  pull_request:
+    branches: [ v2, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Check data integrity
+        run: npm run check:data
+
+      - name: Build site
+        run: npm run build
+
+      - name: Print dist/_astro bundle size
+        run: |
+          if [ -d "dist/_astro" ]; then
+            echo "Bundle size of dist/_astro:"
+            ls -lh dist/_astro
+          else
+            echo "dist/_astro directory not found."
+          fi
