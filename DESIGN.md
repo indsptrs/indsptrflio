@@ -1,0 +1,184 @@
+# DESIGN.md - Portfolio V2 ("INDRA.")
+
+Read with PRD.md and AGENTS.md. Palette status: **Option B (Neutral + Blue) is the default** until the owner picks A, B or C from the preview. Switching palette means changing values in Section 02 only; no component may change.
+
+## 01. Design Direction
+Create a high-end, editorial and tactile interface.
+Style: Tactile Minimalism 2026, with a dark theme as primary and a light theme as secondary.
+Vibe: deep, quiet, physical and highly legible, in the spirit of tools like Raycast (near-neutral black, hairline borders, soft glow), but with INDRA's own blue accent.
+- Avoid clutter, noisy backgrounds and unnecessary borders.
+- Quiet, purposeful physics: subtle lift, soft glow, no bounce.
+- Grain: a small static SVG tile (≤ 2 KB) as a background texture at 3–5% opacity. **No `mix-blend-mode`, no full-screen blended overlay.** Opacity is set per theme.
+- Persona A (recruiter) wins: if a visual effect slows or confuses the first 60 seconds, drop the effect.
+
+## 02. Color Tokens
+Colors are CSS variables that change with `data-theme` on `<html>` (`dark` | `light`), then mapped into Tailwind v4 with `@theme inline`. Never use literal hex codes inside components.
+
+Token names (utility examples): `ink` → `bg-ink`, `surface` → `bg-surface`, `line` → `border-line`, `fg` → `text-fg`, `muted` → `text-muted`, `accent` → `text-accent`/`bg-accent`.
+
+```css
+:root, [data-theme="dark"] {
+  --ink: #09090B;        /* page background */
+  --surface: #141416;    /* cards, form fields, elevated areas */
+  --line: rgb(255 255 255 / 0.09);
+  --fg: #F4F4F5;         /* primary text */
+  --muted: #A1A1AA;      /* metadata, descriptions */
+  --accent: #5AA9FF;     /* active states, glow, dots, focus ring */
+  --grain-opacity: 0.05;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --ink: #FAFAFA;
+  --surface: #FFFFFF;
+  --line: rgb(9 9 11 / 0.10);
+  --fg: #09090B;
+  --muted: #5F5F68;
+  --accent: #1D4ED8;     /* darker so it passes AA on light */
+  --grain-opacity: 0.035;
+  color-scheme: light;
+}
+@theme inline {
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+}
+```
+Rules:
+- `accent` is used sparingly: focus ring, glow, status dots, "Real project" badge, active nav/chapter, spotlight. Never for body text blocks.
+- Text on a filled primary button uses `ink` on `fg` background (inverted), never accent.
+- Measured contrast (WCAG): dark: fg/ink 18.1, muted/ink 7.8, muted/surface 7.2, accent/ink 8.1, accent/surface 7.5. Light: fg/ink 19.1, muted/ink 6.1, muted/surface 6.3, accent/ink 6.4, accent/surface 6.7. All ≥ 4.5.
+- Any new color must be added here with its contrast checked in both themes.
+
+## 03. Typography
+Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` with `font-display: swap`. No Google Fonts in production. Preload only two files (Satoshi and Inter regular weights used above the fold).
+
+| Token | Family | Usage | Weights |
+|---|---|---|---|
+| `font-display` | "Mona Sans Expanded", system fallback | Hero headline and large page titles only | 700, 800 |
+| `font-heading` | "Satoshi" | Section titles, project card titles, buttons | 500, 700 |
+| `font-sans` | "Inter" | Body, UI, metadata, tags, navigation | 400, 500 |
+
+- Provide a fallback stack with `size-adjust`/`ascent-override` so layout does not shift when fonts load.
+- Fluid scale with `clamp()` (ratio about 1.25 on phone to 1.333 on desktop):
+
+| Token | Size |
+|---|---|
+| `text-xs` | clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem) |
+| `text-sm` | 0.875rem |
+| `text-base` | 1rem (body, leading 1.6) |
+| `text-lg` | clamp(1.125rem, 1.05rem + 0.35vw, 1.333rem) |
+| `text-xl` | clamp(1.5rem, 1.3rem + 1vw, 2rem) |
+| `text-2xl` | clamp(2rem, 1.5rem + 2.2vw, 3rem) |
+| `text-3xl` | clamp(2.5rem, 1.6rem + 4vw, 4.5rem) (page titles) |
+| `text-hero` | clamp(3rem, 1.5rem + 6vw, 6rem) (hero only) |
+
+- Headings: `text-wrap: balance`, tight tracking on display. Body measure 60–75 characters (case-study text).
+- One highlight rule: highlighted words in headings use `accent`; one H2 weight site-wide.
+
+## 04. Layout & Spacing
+- Canvas 1440 px; content container max 1280 px, centered.
+- Horizontal padding: 20 px (phone), 40 px (tablet, from 768), 80 px (desktop, from 1280).
+- Breakpoints: 640, 768, 1024, 1280 (Tailwind defaults). Design phone, tablet and desktop separately; do not just shrink desktop.
+- Spacing scale (Fibonacci), token `space-1…8`: 4, 8, 13, 21, 34, 55, 89, 144 px. Section vertical spacing: 89 px (phone/tablet) and 144 px (desktop) between major sections.
+- Split layouts use about 61.8 / 38.2 (e.g. case-study content vs sticky panel).
+- Image ratios: 1:1, 3:2, 16:10 only (Art Wall images may also use 4:5 and 3:4). Project cards use 16:10.
+- Radius tokens: `radius-card` 16 px, `radius-media` 24 px, `radius-pill` full. No sharp corners.
+- No horizontal overflow from 320 to 1920 px; touch targets ≥ 44 px.
+- Header and navigation: keep the approved v1 design; do not restyle.
+
+## 05. Component Rules
+### Project Card
+- Background `surface`, 1 px `line` border, `radius-card`, 16:10 image, category pills (max 3), title (`font-heading`).
+- Hover (only inside `@media (hover: hover)`): `translateY(-4px) scale(1.015)` and a glow. The glow is a pseudo-element with `box-shadow` using `accent`, and only its **opacity** transitions. Never transition `box-shadow` itself.
+- Whole card clickable, keyboard focusable.
+
+### Badges and Tags
+- Category pills (max 3 per project, text only, neutral `line` border, `muted` text) appear on project cards and stack tabs. "Real Projects" and "Case Studies" appear only as group headings on `/works`.
+- Pill, `text-xs`. "Real project" badge: accent border and text. "Case study" badge: neutral `line` border, `muted` text.
+- Tech/status pills: inline-flex, small dot (6 px) in `accent` with a soft glow before the text.
+
+### Buttons
+- Primary: `bg-fg text-ink`, pill, `font-heading`. Hover: `translateY(-2px)`. No magnetic effect in v2.0.
+- Secondary: transparent, 1 px `line` border, `text-muted`, hover `text-fg`.
+- Disabled only while submitting.
+
+### Hero (Spotlight)
+- Radial glow of `accent` (about 30% alpha) follows the pointer behind the headline. Pointer: fine only, never on touch or reduced motion. Hero is complete without it.
+
+### Selected Works (Sticky Stack, 4 cards)
+- Style: stacked tabs **[LOCKED]**. Cards stick with a 64 px offset so each covered card keeps a visible 64 px tab strip: round 36 px project icon (logo, or initials on the project color), short title (`font-heading`), and 1–3 category pills on the right. No numbering. Covered cards do not scale; an overlay darkens them up to 0.3. Below the strip sits the 16:10 image. The whole card links to the case study.
+- Below 720 px, reduced motion or no JS: plain vertical list. The fifth card is the closing "More Works" card: same size and surface; its tab strip shows an arrow icon, "More Works" and a "+N projects" pill, and its body shows a large round arrow button instead of a project image. It stacks like the others and is never covered. A text link "More Works →" also sits in the section header.
+
+### Showcase / Art Wall
+- Exactly 9 images in 3 columns of 3, directly below the hero, full width with the outer columns bleeding slightly past the viewport edges; mixed image heights, 13 px gaps. Each column moves at a different speed (`transform` only). Phone: reduced or off.
+
+### Works Index (`/works`, no filter)
+- Two labelled groups on one page: "Real Projects", then "Case Studies". A group with no projects is not rendered.
+- Layout style, default **B**; options: (A) typographic index list: rows `01 Title · type · year`, a preview image follows the cursor on desktop and a small thumbnail is always visible on touch; (B) large stacked cards, one project per row with a big 16:10 image, title, tags and one-line result; (C) two-column card grid. The owner may switch to A or C.
+- Uses the same project card as the landing Selected Works (one component with two layouts), so "More Works" feels like a continuation. No sticky stacking on this page; cards reveal with the normal reveal motion.
+- Every entry is a full link; the preview never hides the title; no filter controls.
+
+### Case Study (split-screen)
+- Left panel sticky: project name, meta (role, duration, tools, platform, live link), chapter list with active marker. Right: narrative and images. Phone/tablet: horizontal chapter bar stuck at top; meta becomes a compact block.
+
+### Journey Timeline
+- Vertical timeline, 4–5 entries, one line + one sentence each, data from `src/data/experience.js`.
+
+### Contact Form (pre-footer)
+- Three fields: Name, Email, Message. Field: `surface` background, 1 px `line`, `radius-card` minus 4, `text-base` (16 px minimum to avoid iOS zoom). No scroll effects on fields.
+- Footer: location, Dribbble, LinkedIn, Instagram links. No email, no CV link.
+
+### Theme Toggle
+- Icon button in the header area, 44 px target, `aria-pressed`, label "Switch theme". Follows system by default; choice saved in `localStorage`.
+
+## 06. Interaction & Motion
+- Only `transform`, `opacity`, `clip-path` are animated. Not `box-shadow`, `filter`, `width`, `height`, `top`, `left`.
+- Tokens: easing `cubic-bezier(.22, 1, .36, 1)`; durations 500 / 800 / 1000 ms; hover transitions 300–500 ms; stagger 80 ms; reveal distance 24 px (16 px phone).
+- Four motion types, played once per visit:
+  1. **Heading wipe:** headline revealed top to bottom (`clip-path`).
+  2. **Reveal:** fade plus rise.
+  3. **Media:** image enters dimmed (overlay about 0.62–0.75) and brightens as it enters view; no zoom, no exit dim.
+  4. **Read focus:** long text in case studies is bright with a soft fade at the viewport edges.
+- Not used on header, footer, form fields.
+- Failsafe: all content visible after 2.5 s if JS or the observer fails.
+- Reduced motion: disable transforms, parallax, sticky-stack scaling and spotlight; use opacity only.
+
+## 07. States
+- **Loading:** skeleton using `surface` and a slow opacity pulse (no shimmer transform). Form shows "Sending…".
+- **Empty:** a Works group with no projects is not rendered.
+- **Error:** inline message in `fg` with an icon and text (never color alone); form error offers retry and a LinkedIn fallback link.
+- **Success:** form shows a short confirmation; fields reset.
+- **Image fail:** show a `surface` block with the project initials. No broken-image icons.
+
+## 08. Responsive Design
+- **Phone (< 768):** single column; Selected Works as vertical list; horizontal chapter bar in case studies; Art Wall slowed or off.
+- **Tablet (768–1279):** two-column grids; case-study panel becomes top bar; padding 40 px.
+- **Desktop (≥ 1280):** full layouts, content max 1280 px, padding 80 px.
+- Verify at 320, 390, 768, 1024, 1366, 1440, 1920 and browser zoom 90–150%.
+
+## 09. Accessibility
+- Contrast ≥ 4.5:1 for text in both themes (Section 02); non-text UI ≥ 3:1.
+- Focus: visible 2 px ring using `accent`, 2 px offset, on every interactive element. Use `outline: 2px solid transparent` as the base so the ring stays visible in forced-colors mode.
+- Semantic HTML, one `h1` per page, skip-to-content link, Esc closes the mobile menu.
+- Never convey meaning by color alone (badges also carry text).
+- Sticky Stack and chapter panel are usable without a mouse.
+
+## 10. Do Not
+- No literal colors, spacing, radius or shadow values in components.
+- No fonts other than the three above.
+- No `mix-blend-mode` on scrolling or full-screen elements.
+- No new effects, components or colors that are not in this file; propose them first.
+
+## Appendix: alternative palettes (swap Section 02 values only)
+| Token | A · Ink Blue dark | A light | C · Neutral + Coral dark | C light |
+|---|---|---|---|---|
+| ink | #0A0B10 | #F6F7FB | #09090B | #FAFAFA |
+| surface | #161822 | #FFFFFF | #141416 | #FFFFFF |
+| fg | #F3F4F6 | #0A0B10 | #F4F4F5 | #09090B |
+| muted | #8B92A5 | #5B6275 | #A1A1AA | #5F5F68 |
+| accent | #60A5FA | #1D4ED8 | #FF6363 | #C62828 |
+
+All values in the appendix pass 4.5:1 for text in their theme (measured).

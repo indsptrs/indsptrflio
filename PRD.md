@@ -1,0 +1,278 @@
+# PRD.md - INDRA. Portfolio v2.0
+
+Version 1.5 (final) · 20 Nov 2026 · Owner: Indra · Target release: 22–23 Nov 2026
+Companion documents: `AGENTS.md`, `DESIGN.md`, `ARCHITECTURE.md`.
+Marker **[LOCKED]** means a final decision by the owner. Everything else in this file is the working default and is final for v2.0.
+
+---
+
+## 01. Overview
+INDRA. is the personal portfolio website of Indra, a UI/UX and Web Designer. v1 was built in Figma Make and edited in Antigravity. v2 is a rebuild from scratch with a new design system, a lighter codebase, and reliable deployment.
+
+Goals:
+1. A recruiter understands who Indra is and sees the best proof of work within 60 seconds, on any device.
+2. The site looks identical on every device and modern browser.
+3. The codebase is small, modular and safe to build with an AI coding agent.
+4. Messages from recruiters reach Indra, without exposing his private data.
+
+Release: v2.0 on 22–23 Nov 2026. The site copy is English only.
+
+## 02. Problem Statement
+- **For visitors:** recruiters review dozens of portfolios in about a minute. They need the name, role, best work and a way to make contact without hunting for them.
+- **For the owner (v1 issues):** the site broke on other computers because Git LFS assets did not deploy, fonts only existed on the developer's machine, and files were missing. The code is one 3,472-line `App.tsx` and a CSS file of about 10,000 lines, so AI-assisted edits caused regressions. Some layouts were immature and motion was inconsistent.
+
+## 03. Target Users
+| Persona | Who | Needs | Priority |
+|---|---|---|---|
+| **A: Recruiter / HR** | Screens many portfolios, about 60 seconds each | Name, role, best proof, how to make contact | **Highest** |
+| **B: Hiring manager / senior designer** | Judges process and depth | Case studies: problem, role, process, results | High |
+| **C: Prospective client / collaborator** | Looks for a freelancer | Real work examples and a quick way to write | Medium |
+
+**Conflict rule: Persona A wins.** If an effect or content slows down or confuses Persona A, drop it.
+
+User stories:
+- As A, I want the name, role and proof in the first 5 seconds so I can decide to keep reading.
+- As A, I want to see four best projects without opening many pages.
+- As B, I want case studies split into scannable chapters.
+- As C, I want to send a message from any page without looking for a contact page.
+- As any visitor, I want the site to look the same on my laptop, tablet and phone.
+
+## 04. Core Features
+Priority: P0 must ship, P1 important, P2 if time allows. Detailed checks are in Section 06.
+
+### Routing and structure
+- **CF-1 Path-based navigation (P0).** Routes `/`, `/works`, `/works/<slug>`, `/about`, 404. Hash is used only for in-page anchors (`#contact`, chapter ids). Header and navigation keep the approved v1 design. **[LOCKED]**
+- **CF-12 SEO, accessibility basics, 404 (P1).** Per-page title, description, Open Graph image per project, favicon, skip-to-content, styled 404.
+
+### Landing page (60-second funnel)
+Section order: 1 Hero → 2 Showcase (Art Wall) → 3 About preview → 4 Selected Works → 5 Journey → 6 Pre-footer contact and footer.
+- **CF-2 Hero with Spotlight effect (P0 content, P1 effect) [LOCKED].** Name, role, short proof chips, status, and two calls to action: Explore Works (primary) and Contact (secondary, scrolls to the form). A soft accent glow follows the cursor behind the headline. No Download CV.
+- **CF-3 Showcase / Parallax Art Wall (P1).** A wall of exactly 9 images arranged in 3 groups (3 columns of 3 images), directly below the hero, like the reference at zainal.framer.website: full width, outer columns bleeding slightly past the viewport edges, images of mixed heights with tight gaps. Each column moves at a different speed on scroll. It replaces the earlier "Spread Deck" idea **[LOCKED]**.
+- **CF-4 Selected Works: Sticky Stack, 4 projects (P0 content, P1 effect) [LOCKED].** Style: stacked tabs. Cards stick with an offset so every covered card keeps a visible tab strip (round project icon, short title, 1–3 category pills); covered cards darken slightly and do not scale. Categories are chosen per project from a fixed list (for example UI/UX, UI Design, Web Design, Mobile App, System, Visual Identity), maximum 3. The 01/02 numbering is not used **[LOCKED]**. Projects: KRIS, Turahan, E-Kepegawaian UNY, Kemenag Kab. Bantul Portal. Order: KRIS, E-Kepegawaian, Kemenag Bantul, Turahan. A **More Works** text link sits in the section header (always visible), and a fifth card, the closing "More Works" card, ends the stack and links to `/works` **[LOCKED]**.
+- **CF-7 About and Journey (P1).** About story, "How I Work", availability status, and a vertical timeline of 4–5 experiences with a "View full journey" link on the landing page. Content must match the owner's CV. No Download CV, no KKN entry.
+
+### Works pages (`/works` and `/works/<slug>`)
+The Selected Works section on the landing page (CF-4) is separate from these pages.
+- **CF-5 Works Archive (P0) [LOCKED, no Spread Deck].** No filter: projects are shown in two labelled groups, Real Projects then Case Studies. Layout: large stacked cards that reuse the same project card as the landing Sticky Stack (one component, two layouts), scrolled normally without sticky stacking, so `/works` feels like the continuation of the landing section. Alternatives are listed in `DESIGN.md`. Real: KRIS, E-Kepegawaian, Kemenag Bantul. Case Study: Turahan. Senopati (Real), SmarLo and SkuyLomba (Case Study) are added to `/works` when their content is ready; until then `/works` lists the 4 featured projects.
+- **CF-6 Case Study, sticky split-screen (P0).** Left panel is sticky (project name, meta, chapter list with active marker). Right side holds narrative and images. Chapters: Overview, Problem, My Role and Tech Stack, Final UI, Process and Architecture, Results, Next Project. Chapters without content are hidden.
+
+### Contact
+- **CF-8 Global pre-footer contact form and footer (P0).** A three-field form (Name, Email, Message) above the footer on every page. Footer stays like v1: location (Bogor, Indonesia) plus Dribbble, LinkedIn and Instagram links. No email address, no Download CV. **[LOCKED]** The form sends through a Vercel function to Resend. Secrets live only in Vercel environment variables.
+
+### Design and quality
+- **CF-9 New design system, two themes (P0 dark, P1 light).** New palette (default Option B, neutral black with blue accent), Mona Sans Expanded / Satoshi / Inter only, Fibonacci spacing, fluid type, dark and light token sets. Details in `DESIGN.md`. If time runs out, light theme ships in v2.1 without delaying release.
+- **CF-10 Fully responsive layout (P0).** Desktop, tablet and phone are designed separately, not shrunk from desktop.
+- **CF-11 Motion system (P1).** Four motion types (heading wipe, reveal, media dim-to-bright, read focus) with shared tokens, plus Sticky Stack, Art Wall and Spotlight. Reduced-motion fallbacks everywhere.
+- **CF-13 Performance budget (P0).** Treated as a feature because the Lighthouse targets depend on it.
+
+## 05. User Flow
+**Flow A: Recruiter (60 seconds)**
+1. Opens the link and sees name, role, proof chips and two buttons without scrolling.
+2. Scrolls through the Art Wall and About preview for an overall impression.
+3. Reaches Selected Works and opens a project card.
+4. Reads the case-study overview and results, then returns.
+5. Reaches the pre-footer form and sends a message, or opens LinkedIn from the footer.
+
+**Flow B: Hiring manager**
+1. Opens `/works` and scans the two groups, Real Projects and Case Studies.
+2. Opens a case study and follows chapters from the sticky panel (Problem, Role, Final UI, Process, Results).
+3. Opens the next project from the "Next project" card, or opens `/about` for the journey.
+4. Sends a message from the pre-footer form.
+
+**Flow C: Prospective client**
+1. Lands on a shared project link (`/works/<slug>`).
+2. Checks that the project is a real project (badge).
+3. Uses the "Contact" button in the header to jump to the form and sends an inquiry.
+
+**Contact submission**
+1. Visitor fills Name, Email, Message.
+2. Inline validation runs; button is disabled only while sending.
+3. Request goes to `/api/contact`; the visitor sees sending, then success or an error with retry and a LinkedIn fallback link.
+
+## 06. Acceptance Criteria
+**CF-1 Routing**
+- [ ] `/works/<slug>` opens from a direct link and on refresh without a 404.
+- [ ] Each page has its own `<title>`. Focus and scroll follow browser defaults (every route is a full page load); no script moves focus. Skip-to-content is available.
+- [ ] Browser back and forward work.
+- [ ] The "Contact" button scrolls smoothly to `#contact` on every page.
+- [ ] Header and navigation are not redesigned.
+
+**CF-2 Hero**
+- [ ] Name, role and both buttons are visible without scrolling at 1366×768 and 390×844.
+- [ ] Every proof chip and number is true and verifiable.
+- [ ] Spotlight runs only for `pointer: fine` and not for reduced motion; on touch the hero is static and complete.
+- [ ] Spotlight uses one gradient and one `requestAnimationFrame` loop; extra JS ≤ 5 KB.
+
+**CF-3 Art Wall**
+- [ ] Exactly 9 images in 3 columns of 3, full width with tight gaps; each column has its own scroll speed.
+- [ ] Only `transform` is animated.
+- [ ] Images ≤ 40 KB each, lazy loaded, size reserved (no layout shift).
+- [ ] Phone: parallax weakened or off. Reduced motion: static.
+- [ ] Loads after the hero and does not affect hero LCP.
+
+**CF-4 Selected Works**
+- [ ] Exactly 4 project cards plus one closing "More Works" card; each project card has a tab strip (round icon with logo or initials, short title, 1–3 category pills) and a 16:10 image, and the whole card links to its case study.
+- [ ] Uses `position: sticky` and `transform`/`opacity`, computed in one rAF loop.
+- [ ] Falls back to a plain vertical list at 720 px and below, with reduced motion, or without JavaScript.
+- [ ] Whole card is clickable and keyboard accessible.
+- [ ] The "More Works" link in the section header and the closing card both go to `/works`; in the plain-list fallback the closing card becomes a full-width button.
+
+**CF-5 Works Archive**
+- [ ] No filter. Projects appear in two labelled groups on one page: Real Projects, then Case Studies; a group with no projects is not rendered.
+- [ ] Every project entry is a link with a clear accessible name (title and type) and is keyboard focusable.
+- [ ] Each card shows short title, tags (role, year, type) and a one-line result; every card has the same layout.
+- [ ] Hover or preview effects have a touch equivalent (a visible thumbnail) and never hide the project title.
+
+**CF-6 Case Study**
+- [ ] Active chapter is highlighted with IntersectionObserver; clicking a chapter scrolls smoothly; `#problem` opens directly.
+- [ ] The left panel is never taller than the screen (it scrolls internally if needed).
+- [ ] Tablet and phone: horizontal chapter bar stuck at the top; meta becomes a compact block; no horizontal page scroll.
+- [ ] Reading width 60–75 characters; images full-width or in pairs with consistent ratios.
+- [ ] Chapters without data are not rendered and not listed.
+- [ ] No "TBD" or placeholder text and no repeated cover image across projects in production.
+- [ ] A "Next project" card closes the page.
+
+**CF-7 About and Journey**
+- [ ] Timeline has 4–5 entries from one data file used by both the landing page and About.
+- [ ] Names, roles and years match the owner's CV. Draft entries: Senopati Skin Center (Web Designer, Sep–Oct 2026); Kemenag Kab. Bantul (UI Design Intern, Feb–Apr 2025); Bidang RKSIU UNY (UI/UX Designer); Infinite Learning MSIB Batch 6 (Hipster in the first independent study, Hustler also helping design in the second); Finalist, National UI/UX Design Competition, Universitas Jambi (2024). Periods and project names are taken from the owner's CV and added when provided; an entry without confirmed data is not shown.
+- [ ] "How I Work" is honest: AI tools assist the code under the owner's direction and review.
+- [ ] A missing logo is replaced with initials; no broken-image icons.
+
+**CF-8 Contact and footer**
+- [ ] Only Name, Email, Message fields; inline validation (email format, non-empty message).
+- [ ] Sends to `/api/contact` with sending, success and error states; error offers retry and a LinkedIn link.
+- [ ] Honeypot field and rate limit are active; server validates again.
+- [ ] Footer shows only location, Dribbble, LinkedIn, Instagram. No email, no CV link.
+- [ ] No secret, email address or API key in the repository, HTML or client scripts.
+- [ ] One real test message is received in the owner's inbox before release.
+
+**CF-9 Design system and themes**
+- [ ] No literal color, spacing, radius or shadow values in components.
+- [ ] Both themes pass text contrast 4.5:1 and Lighthouse Accessibility ≥ 95.
+- [ ] Theme follows the visitor's system setting; a toggle saves the choice in `localStorage`; no flash of the wrong theme.
+- [ ] Grain is a static SVG tile ≤ 2 KB with no `mix-blend-mode`.
+- [ ] Only the three approved font families are used.
+
+**CF-10 Responsive**
+- [ ] No horizontal scroll from 320 to 1920 px and at 90–150% zoom.
+- [ ] Touch targets ≥ 44 px.
+- [ ] Phone and tablet layouts follow the guidance in `DESIGN.md`.
+
+**CF-11 Motion**
+- [ ] Effects play once per visit and do not re-hide on scroll up.
+- [ ] Not used on header, footer or form fields.
+- [ ] If JavaScript or the observer fails, all content is visible after 2.5 s.
+- [ ] Reduced motion: opacity changes only, no parallax, no stack scaling, no spotlight.
+- [ ] Only `transform`, `opacity` and `clip-path` are animated.
+
+**CF-12 SEO, accessibility, 404**
+- [ ] Every page and project has title, description and Open Graph tags (image per project) and a favicon.
+- [ ] Keyboard-only use works with a visible focus ring; the mobile menu closes with Esc.
+- [ ] Unknown routes show the styled 404 page.
+
+**CF-13 Performance budget**
+- [ ] Initial JS ≤ 100 KB gzip, CSS ≤ 30 KB gzip, hero image ≤ 150 KB, first screen ≤ 500 KB.
+- [ ] All images go through Astro's `<Image />` (`astro:assets`, sources in `src/assets`) so they become AVIF/WebP with `srcset`; fonts are self-hosted `woff2` with two files preloaded.
+- [ ] The hero image uses `fetchpriority="high"` and `loading="eager"`; other images are lazy.
+
+**Data and content integrity**
+- [ ] Project and experience data live in `src/data/`, not in components.
+- [ ] The build-time data check fails on "TBD", "lorem", missing cover/summary/result/type, duplicate slugs, or a number of featured projects other than 4.
+- [ ] A broken image or logo shows a fallback, never a broken icon.
+
+## 07. Out of Scope
+| Item | Status |
+|---|---|
+| Spread Deck, Download CV, email address in footer | **OUT** (owner decision) |
+| CMS dashboard (project data stays in static files) | **OUT** |
+| Self-built email backend (Resend via one Vercel function is used) | **OUT** |
+| Multi-language (English only) | **OUT** |
+| Laravel / PHP, hash routing, heavy animation or 3D libraries (GSAP, Framer Motion) | **OUT** |
+| Docker | **OUT** (not needed for a static Vercel site) |
+| Process and Architecture chapters for projects without material | v2.1 |
+| Light theme, if schedule slips | v2.1 |
+| Extra call-to-action cards | v2.1 |
+| Testimonials, project search | LATER |
+
+Guard rules:
+- **Locked:** site name INDRA., the three fonts, copy tone, project names, header and navigation design, persona priority, and every decision marked LOCKED in this file.
+- **Free to design in v2:** page layouts not covered above, following `DESIGN.md`.
+- Changes outside the Core Features list go to v2.1 or LATER; the agent must propose them instead of building them.
+
+## 08. Success Metrics
+| Metric | Target |
+|---|---|
+| Lighthouse Performance | ≥ 95 desktop, ≥ 90 mobile (measure mobile first) |
+| Lighthouse Accessibility | ≥ 95 in both themes |
+| FCP / LCP / CLS | < 1.5 s (desktop) / < 2.5 s on 4G (mobile) / < 0.1 |
+| Asset budget | As in CF-13 |
+| Cross-device parity | Zero broken fonts, images or layouts when opened on one other laptop, one tablet and one phone |
+| 60-second test | 5 people unfamiliar with the site can name Indra's role and one best project after 60 seconds |
+| Contact | A real test message from the production site reaches the owner's inbox |
+| Content integrity | Zero placeholder or "TBD" text on production |
+| Release | Live on 22–23 Nov 2026 |
+
+## 09. Non-Functional Requirements
+**Performance:** no heavy animation libraries; transitions use CSS and small vanilla JavaScript.
+
+**Compatibility:** Chrome/Edge 111+, Firefox 115+, Safari 16.4+. Progressive enhancement: with JavaScript failing, content remains readable as a normal page. No asset depends on a developer machine (no local paths, no Git LFS for web assets, no fonts installed only locally). Fonts use `font-display: swap` with size-matched fallbacks.
+
+**Accessibility:** semantic headings, keyboard operation with `:focus-visible`, text contrast ≥ 4.5:1, `alt` text on content images, reduced motion respected; Sticky Stack and chapter panel usable without a mouse.
+
+**Code quality:** components under 400 lines, content in data files, a single token source, lint, data check and build pass in CI on every push, one lockfile.
+
+**Security and privacy (frontend rules by the owner) [LOCKED]:**
+1. No `<script is:inline>`. All client scripts use the standard `<script>` tag so Astro/Vite bundles and minifies them. One exception, approved by the owner on 19 Nov 2026: a tiny (about 10 lines) theme script in `<head>` that only reads `localStorage` and the system preference to set the theme attribute before first paint. It processes no user input and touches no secrets.
+2. No `.innerHTML` and no `set:html`. Dynamic or user-provided data uses `.textContent` / `.innerText` to prevent XSS.
+3. Secrets are processed only in the server function (`api/contact.js`), never in client scripts. Astro frontmatter is not a safe place for secrets either, because on a static build its output is written into the HTML. (This rewords the owner's original rule 3, which named frontmatter as the safe place.)
+4. No secrets in the repository; `.env` is git-ignored; endpoint and keys come from environment variables; honeypot and rate limit on the form.
+5. The owner's email, phone and home address never appear on the site. No third-party tracking without approval.
+
+## 10. Technical Decisions [LOCKED]
+| Area | Decision |
+|---|---|
+| Framework | Astro, static output |
+| Styling | Tailwind CSS v4 with one token source |
+| Language | Vanilla JavaScript (no TypeScript) |
+| Routing | Path-based; hash only for in-page anchors |
+| Form | Form → Vercel serverless function `/api/contact` → Resend; keys in Vercel environment variables |
+| Hosting | Vercel; repo `indsptrs/Portofolio`; CI on GitHub Actions (Ubuntu) |
+| Assets | Normal Git (no LFS); self-hosted `woff2`; images via Astro `<Image />` |
+| Branching | New clean branch `v2`; v1 on `master` stays live until v2 passes the release checklist |
+
+## 11. Schedule
+| Date | Result |
+|---|---|
+| 19 Nov (deadline) | PRD, AGENTS, DESIGN, ARCHITECTURE done |
+| 19–21 Nov | Build with Antigravity, P0 first (setup, tokens, landing, Works, case study, form) |
+| 21–22 Nov | P1 (effects, Art Wall, motion, light theme) and cross-device tests |
+| 22–23 Nov | Release. If time runs out, P1 effects are dropped first, never content or the form |
+
+## 12. Risks
+| # | Risk | Mitigation |
+|---|---|---|
+| R1 | The 4-day build window is very tight | P0 first; scope locked; small tasks with checkpoints |
+| R2 | Effects lag on cheap phones and old office laptops | `transform`/`opacity` only, one rAF loop, lighter version on touch, measure each effect |
+| R3 | The AI agent changes layout or adds features (as in v1) | `AGENTS.md`, acceptance criteria per task, separate branch, checkpoint after each task |
+| R4 | Assets or fonts fail to deploy again | No LFS, self-hosted fonts, CI build, test on another device before release |
+| R5 | Form fails or receives spam | Honeypot, rate limit, LinkedIn fallback, one real test before release |
+| R6 | No email or CV on the site; contact depends on the form and social links | Test the form thoroughly; revisit CV access in v2.1 if recruiters ask |
+| R7 | Missing content (KRIS and Turahan stories, unique images, measured results) | Chapters render only with data; do not release with placeholders |
+| R8 | Light theme doubles design and test effort | Dark first; light is P1 with v2.1 fallback |
+| R9 | Long case-study text makes the sticky panel feel static | Limit panel height, short paragraphs, controlled image heights |
+| R10 | Font licenses (Mona Sans OFL, Satoshi via Fontshare) | Verify before release |
+| R11 | v1 stays live while v2 is built | Keep v1 until v2 passes the checklist; tag `v1-final` |
+
+## 13. Content Plan
+The build does not wait for content. Content is added after setup, and missing content is hidden rather than faked.
+
+| Content | Where it is used | Rule until it is provided |
+|---|---|---|
+| Project data and images for the 4 featured projects | Selected Works, Works, case studies | Data file entries are added as they are ready; placeholders are allowed in development only |
+| KRIS and Turahan case-study text | Case study chapters | Chapters without text are hidden |
+| Experience entries (from the owner's CV) | Journey, About | Entries without confirmed data are not shown |
+| Logos | Tool and organisation marks | Initials fallback |
+| Font files (`woff2`) | `public/fonts/` | Fallback font stack until the files are added |
+| Vercel environment variables | Contact function | Needed from Task 8 |
+
+Decisions fixed for v2.0: palette Option B; tablet and phone follow the written guidance in `DESIGN.md` (no Figma file); the strict content check (`check:data --strict`) runs only for release, while development shows warnings.
