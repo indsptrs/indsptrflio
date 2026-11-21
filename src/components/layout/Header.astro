@@ -1,0 +1,72 @@
+---
+import ThemeToggle from '../ui/ThemeToggle.astro';
+import { site } from '../../data/site.js';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href) =>
+  href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`);
+
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const navLink = `inline-flex min-h-11 items-center rounded-pill px-3 text-sm font-medium text-muted hover:text-fg aria-[current=page]:text-fg motion-safe:transition-colors ${focusRing}`;
+const contactButton = `inline-flex min-h-11 items-center justify-center rounded-pill bg-fg px-4 font-heading text-sm font-bold text-ink motion-safe:transition-transform hover:-translate-y-0.5 ${focusRing}`;
+---
+
+<header class="sticky top-3 z-50 px-gutter" data-header>
+  <div class="mx-auto max-w-content rounded-media border border-line bg-surface">
+    <div class="flex items-center justify-between px-4 py-2 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <a href="/" class={`inline-flex min-h-11 items-center rounded-pill font-heading text-lg font-bold ${focusRing}`}>{site.name}</a>
+
+      <nav aria-label="Primary" class="hidden md:block">
+        <ul class="flex items-center gap-2">
+          {site.nav.map((item) => (
+            <li>
+              <a href={item.href} class={navLink} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="hidden items-center gap-2 justify-self-end md:flex">
+        <ThemeToggle />
+        <a href="#contact" class={contactButton}>{site.contactLabel}</a>
+      </div>
+
+      <button
+        type="button"
+        data-menu-button
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+        class={`group inline-flex size-11 items-center justify-center rounded-pill text-fg md:hidden ${focusRing}`}
+      >
+        <svg class="group-aria-expanded:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 9h16M4 15h16"></path>
+        </svg>
+        <svg class="hidden group-aria-expanded:block" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav id="mobile-menu" aria-label="Mobile" hidden class="border-t border-line px-4 py-2 md:hidden">
+      <ul class="flex flex-col">
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href} class={`${navLink} w-full text-base`} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+        <li>
+          <a href="#contact" class={`${navLink} w-full text-base`}>{site.contactLabel}</a>
+        </li>
+      </ul>
+      <div class="flex justify-end py-2">
+        <ThemeToggle />
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { init } from '../../scripts/menu.js';
+  init();
+</script>

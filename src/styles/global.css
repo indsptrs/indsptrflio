@@ -85,6 +85,11 @@
   color-scheme: light;
 }
 
+/* Horizontal page padding: 20 / 40 / 80 px (DESIGN.md Section 04) */
+:root { --gutter: 20px; }
+@media (min-width: 768px) { :root { --gutter: 40px; } }
+@media (min-width: 1280px) { :root { --gutter: 80px; } }
+
 /* -------------------------------------------------------------------------- */
 /* Tailwind v4 Inline Theme Mappings (DESIGN.md Section 02, 03, 04)           */
 /* -------------------------------------------------------------------------- */
@@ -116,6 +121,11 @@
   --radius-card: 16px;
   --radius-media: 24px;
   --radius-pill: 9999px;
+  --radius-field: calc(var(--radius-card) - 4px);
+
+  /* Layout tokens */
+  --spacing-gutter: var(--gutter);
+  --container-content: 1280px;
 
   /* Fluid Typography Scale */
   --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);

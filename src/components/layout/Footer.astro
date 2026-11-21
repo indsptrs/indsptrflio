@@ -1,0 +1,25 @@
+---
+import { site } from '../../data/site.js';
+
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+---
+
+<footer class="border-t border-line py-5">
+  <div class="mx-auto flex max-w-content flex-col gap-3 px-gutter md:flex-row md:items-center md:justify-between">
+    <p class="text-sm text-muted">{site.location}</p>
+    <nav aria-label="Social">
+      <ul class="flex flex-wrap gap-4">
+        {site.socials.map((social) => (
+          <li>
+            <a
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={`inline-flex min-h-11 items-center rounded-pill text-sm text-muted hover:text-fg motion-safe:transition-colors ${focusRing}`}
+            >{social.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</footer>
