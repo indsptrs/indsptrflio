@@ -87,7 +87,8 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 - Image ratios: 1:1, 3:2, 16:10 only (Art Wall images may also use 4:5 and 3:4). Project cards use 16:10.
 - Radius tokens: `radius-card` 16 px, `radius-media` 24 px, `radius-pill` full. No sharp corners.
 - No horizontal overflow from 320 to 1920 px; touch targets ≥ 44 px.
-- Header and navigation: keep the approved v1 design; do not restyle.
+- Header and navigation: keep the approved v1 layout (capsule: INDRA. left, Home / Works / About centred, theme toggle and Contact right; phone: INDRA. and a menu button). Colors, fonts and radius come from the v2 tokens.
+- Header scroll state (reference: Super 8 header): the capsule is fixed to the top. After the page scrolls about 80 px it switches to a compact floating state: a translucent `surface` background (about 0.72 alpha) with a static `backdrop-filter: blur(14px)`, a thin `line` border, a slight lift and `transform: scale(0.96)`. Only `transform` and `opacity` are animated (background fades through a pseudo-element); the width is not animated. The state is toggled by one passive, rAF-throttled scroll listener that adds a class. It reverts at the top of the page. With reduced motion the state changes without animation. If `backdrop-filter` is unsupported, use an opaque `surface`.
 
 ## 05. Component Rules
 ### Project Card
@@ -109,7 +110,7 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 - Radial glow of `accent` (about 30% alpha) follows the pointer behind the headline. Pointer: fine only, never on touch or reduced motion. Hero is complete without it.
 
 ### Selected Works (Sticky Stack, 4 cards)
-- Style: stacked tabs **[LOCKED]**. Cards stick with a 64 px offset so each covered card keeps a visible 64 px tab strip: round 36 px project icon (logo, or initials on the project color), short title (`font-heading`), and 1–3 category pills on the right. No numbering. Covered cards do not scale; an overlay darkens them up to 0.3. Below the strip sits the 16:10 image. The whole card links to the case study.
+- Style: stacked tabs **[LOCKED]**. Cards stick with a 64 px offset so each covered card keeps a visible 64 px tab strip: round 36 px project icon (logo, or initials on the project color), short title (`font-heading`), and 1–3 category pills on the right. No numbering. Covered cards shrink slightly so the stack reads as depth (scale 0.96 per level, `transform` only, origin top center) and an overlay darkens them up to 0.3 (reference: oaksun.studio Featured Work). On desktop with a fine pointer, hovering a card shows a small pill label "Open" that follows the cursor (`transform` only; not on touch, not with reduced motion). Below the strip sits the 16:10 image. The whole card links to the case study.
 - Below 720 px, reduced motion or no JS: plain vertical list. The fifth card is the closing "More Works" card: same size and surface; its tab strip shows an arrow icon, "More Works" and a "+N projects" pill, and its body shows a large round arrow button instead of a project image. It stacks like the others and is never covered. A text link "More Works →" also sits in the section header.
 
 ### Showcase / Art Wall
@@ -117,8 +118,8 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 
 ### Works Index (`/works`, no filter)
 - Two labelled groups on one page: "Real Projects", then "Case Studies". A group with no projects is not rendered.
-- Layout style, default **B**; options: (A) typographic index list: rows `01 Title · type · year`, a preview image follows the cursor on desktop and a small thumbnail is always visible on touch; (B) large stacked cards, one project per row with a big 16:10 image, title, tags and one-line result; (C) two-column card grid. The owner may switch to A or C.
-- Uses the same project card as the landing Selected Works (one component with two layouts), so "More Works" feels like a continuation. No sticky stacking on this page; cards reveal with the normal reveal motion.
+- Layout (reference: Super 8 work page, without its filter chips): page header with a large title "Selected Work" in `font-display` whose last word uses `accent`, and a short description aligned right on desktop. Below it, a **two-column grid of image cards** (one column on phone). Each card: 16:10 image with `radius-media`, 1–3 category pills overlaid at the bottom-left of the image on a `surface` pill, and the title below the image (`font-heading`). Grid gap uses the Fibonacci scale. Under each group heading the grid repeats.
+- Uses the same project data and the same card hover rules as the landing Selected Works (see Project Card). No sticky stacking on this page; cards reveal with the normal reveal motion.
 - Every entry is a full link; the preview never hides the title; no filter controls.
 
 ### Case Study (split-screen)
@@ -142,7 +143,7 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
   2. **Reveal:** fade plus rise.
   3. **Media:** image enters dimmed (overlay about 0.62–0.75) and brightens as it enters view; no zoom, no exit dim.
   4. **Read focus:** long text in case studies is bright with a soft fade at the viewport edges.
-- Not used on header, footer, form fields.
+- The four motion types above are not used on header, footer or form fields. The header has only its own scroll state (Section 04).
 - Failsafe: all content visible after 2.5 s if JS or the observer fails.
 - Reduced motion: disable transforms, parallax, sticky-stack scaling and spotlight; use opacity only.
 

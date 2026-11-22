@@ -41,19 +41,19 @@ User stories:
 Priority: P0 must ship, P1 important, P2 if time allows. Detailed checks are in Section 06.
 
 ### Routing and structure
-- **CF-1 Path-based navigation (P0).** Routes `/`, `/works`, `/works/<slug>`, `/about`, 404. Hash is used only for in-page anchors (`#contact`, chapter ids). Header and navigation keep the approved v1 design. **[LOCKED]**
+- **CF-1 Path-based navigation (P0).** Routes `/`, `/works`, `/works/<slug>`, `/about`, 404. Hash is used only for in-page anchors (`#contact`, chapter ids). Header and navigation keep the approved v1 layout with v2 colors, plus a scroll state: after about 80 px the capsule becomes a compact floating pill with a blurred translucent background (reference: Super 8 header) **[LOCKED]**.
 - **CF-12 SEO, accessibility basics, 404 (P1).** Per-page title, description, Open Graph image per project, favicon, skip-to-content, styled 404.
 
 ### Landing page (60-second funnel)
 Section order: 1 Hero → 2 Showcase (Art Wall) → 3 About preview → 4 Selected Works → 5 Journey → 6 Pre-footer contact and footer.
 - **CF-2 Hero with Spotlight effect (P0 content, P1 effect) [LOCKED].** Name, role, short proof chips, status, and two calls to action: Explore Works (primary) and Contact (secondary, scrolls to the form). A soft accent glow follows the cursor behind the headline. No Download CV.
 - **CF-3 Showcase / Parallax Art Wall (P1).** A wall of exactly 9 images arranged in 3 groups (3 columns of 3 images), directly below the hero, like the reference at zainal.framer.website: full width, outer columns bleeding slightly past the viewport edges, images of mixed heights with tight gaps. Each column moves at a different speed on scroll. It replaces the earlier "Spread Deck" idea **[LOCKED]**.
-- **CF-4 Selected Works: Sticky Stack, 4 projects (P0 content, P1 effect) [LOCKED].** Style: stacked tabs. Cards stick with an offset so every covered card keeps a visible tab strip (round project icon, short title, 1–3 category pills); covered cards darken slightly and do not scale. Categories are chosen per project from a fixed list (for example UI/UX, UI Design, Web Design, Mobile App, System, Visual Identity), maximum 3. The 01/02 numbering is not used **[LOCKED]**. Projects: KRIS, Turahan, E-Kepegawaian UNY, Kemenag Kab. Bantul Portal. Order: KRIS, E-Kepegawaian, Kemenag Bantul, Turahan. A **More Works** text link sits in the section header (always visible), and a fifth card, the closing "More Works" card, ends the stack and links to `/works` **[LOCKED]**.
+- **CF-4 Selected Works: Sticky Stack, 4 projects (P0 content, P1 effect) [LOCKED].** Style: stacked tabs. Cards stick with an offset so every covered card keeps a visible tab strip (round project icon, short title, 1–3 category pills); covered cards shrink slightly and darken (depth effect; reference oaksun.studio), and on desktop a small "Open" label follows the cursor over a card. Categories are chosen per project from a fixed list (for example UI/UX, UI Design, Web Design, Mobile App, System, Visual Identity), maximum 3. The 01/02 numbering is not used **[LOCKED]**. Projects: KRIS, Turahan, E-Kepegawaian UNY, Kemenag Kab. Bantul Portal. Order: KRIS, E-Kepegawaian, Kemenag Bantul, Turahan. A **More Works** text link sits in the section header (always visible), and a fifth card, the closing "More Works" card, ends the stack and links to `/works` **[LOCKED]**.
 - **CF-7 About and Journey (P1).** About story, "How I Work", availability status, and a vertical timeline of 4–5 experiences with a "View full journey" link on the landing page. Content must match the owner's CV. No Download CV, no KKN entry.
 
 ### Works pages (`/works` and `/works/<slug>`)
 The Selected Works section on the landing page (CF-4) is separate from these pages.
-- **CF-5 Works Archive (P0) [LOCKED, no Spread Deck].** No filter: projects are shown in two labelled groups, Real Projects then Case Studies. Layout: large stacked cards that reuse the same project card as the landing Sticky Stack (one component, two layouts), scrolled normally without sticky stacking, so `/works` feels like the continuation of the landing section. Alternatives are listed in `DESIGN.md`. Real: KRIS, E-Kepegawaian, Kemenag Bantul. Case Study: Turahan. Senopati (Real), SmarLo and SkuyLomba (Case Study) are added to `/works` when their content is ready; until then `/works` lists the 4 featured projects.
+- **CF-5 Works Archive (P0) [LOCKED, no Spread Deck].** No filter: projects are shown in two labelled groups, Real Projects then Case Studies. Layout (reference: Super 8 work page, without its filter chips): large page title, then a two-column grid of image cards (one column on phone) with category pills overlaid on the image and the title below, scrolled normally without sticky stacking. Details in `DESIGN.md`. Real: KRIS, E-Kepegawaian, Kemenag Bantul. Case Study: Turahan. Senopati (Real), SmarLo and SkuyLomba (Case Study) are added to `/works` when their content is ready; until then `/works` lists the 4 featured projects.
 - **CF-6 Case Study, sticky split-screen (P0).** Left panel is sticky (project name, meta, chapter list with active marker). Right side holds narrative and images. Chapters: Overview, Problem, My Role and Tech Stack, Final UI, Process and Architecture, Results, Next Project. Chapters without content are hidden.
 
 ### Contact
@@ -95,7 +95,7 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] Each page has its own `<title>`. Focus and scroll follow browser defaults (every route is a full page load); no script moves focus. Skip-to-content is available.
 - [ ] Browser back and forward work.
 - [ ] The "Contact" button scrolls smoothly to `#contact` on every page.
-- [ ] Header and navigation are not redesigned.
+- [ ] Header and navigation layout is not redesigned (v1 capsule). After about 80 px of scroll the header becomes a compact blurred pill and returns at the top; only `transform` and `opacity` animate; reduced motion changes it without animation.
 
 **CF-2 Hero**
 - [ ] Name, role and both buttons are visible without scrolling at 1366×768 and 390×844.
@@ -115,12 +115,13 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] Uses `position: sticky` and `transform`/`opacity`, computed in one rAF loop.
 - [ ] Falls back to a plain vertical list at 720 px and below, with reduced motion, or without JavaScript.
 - [ ] Whole card is clickable and keyboard accessible.
+- [ ] On desktop (hover and fine pointer) an "Open" label follows the cursor over a card; it is off on touch and with reduced motion. Covered cards shrink slightly (about 0.96 per level) and darken, `transform`/`opacity` only.
 - [ ] The "More Works" link in the section header and the closing card both go to `/works`; in the plain-list fallback the closing card becomes a full-width button.
 
 **CF-5 Works Archive**
 - [ ] No filter. Projects appear in two labelled groups on one page: Real Projects, then Case Studies; a group with no projects is not rendered.
 - [ ] Every project entry is a link with a clear accessible name (title and type) and is keyboard focusable.
-- [ ] Each card shows short title, tags (role, year, type) and a one-line result; every card has the same layout.
+- [ ] Each card shows a 16:10 image, the title and 1–3 category pills; every card has the same layout. Two columns from 768 px, one column below.
 - [ ] Hover or preview effects have a touch equivalent (a visible thumbnail) and never hide the project title.
 
 **CF-6 Case Study**
@@ -160,7 +161,7 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 
 **CF-11 Motion**
 - [ ] Effects play once per visit and do not re-hide on scroll up.
-- [ ] Not used on header, footer or form fields.
+- [ ] The four motion types are not used on header, footer or form fields (the header scroll state is separate).
 - [ ] If JavaScript or the observer fails, all content is visible after 2.5 s.
 - [ ] Reduced motion: opacity changes only, no parallax, no stack scaling, no spotlight.
 - [ ] Only `transform`, `opacity` and `clip-path` are animated.
