@@ -41,15 +41,15 @@ User stories:
 Priority: P0 must ship, P1 important, P2 if time allows. Detailed checks are in Section 06.
 
 ### Routing and structure
-- **CF-1 Path-based navigation (P0).** Routes `/`, `/works`, `/works/<slug>`, `/about`, 404. Hash is used only for in-page anchors (`#contact`, chapter ids). Header and navigation keep the approved v1 layout with v2 colors, plus a scroll state: after about 80 px the capsule becomes a compact floating pill with a blurred translucent background (reference: Super 8 header) **[LOCKED]**.
+- **CF-1 Path-based navigation (P0).** Routes `/`, `/works`, `/works/<slug>`, `/about`, 404. Hash is used only for in-page anchors (`#contact`, chapter ids). Header and navigation keep the approved v1 elements with v2 colors. At the top of the page the header has no capsule and follows the page container; after about 80 px it becomes a compact floating blurred pill (reference: Super 8 header) **[LOCKED]**.
 - **CF-12 SEO, accessibility basics, 404 (P1).** Per-page title, description, Open Graph image per project, favicon, skip-to-content, styled 404.
 
 ### Landing page (60-second funnel)
 Section order: 1 Hero → 2 Showcase (Art Wall) → 3 About preview → 4 Selected Works → 5 Journey → 6 Pre-footer contact and footer.
-- **CF-2 Hero with Spotlight effect (P0 content, P1 effect) [LOCKED].** Name, role, short proof chips, status, and two calls to action: Explore Works (primary) and Contact (secondary, scrolls to the form). A soft accent glow follows the cursor behind the headline. No Download CV.
+- **CF-2 Hero with Spotlight effect (P0 content, P1 effect) [LOCKED].** Centred layout (as in the owner's v1 hero). Greeting "Hi! I'm Indra, UI/UX Designer", headline "Designing with purpose, crafting clear experiences and usable interfaces.", two calls to action: Explore Works (primary) and Contact (secondary, scrolls to the form), and the location line. A soft accent glow follows the cursor behind the headline. No Download CV.
 - **CF-3 Showcase / Parallax Art Wall (P1).** A wall of exactly 9 images arranged in 3 groups (3 columns of 3 images), directly below the hero, like the reference at zainal.framer.website: full width, outer columns bleeding slightly past the viewport edges, images of mixed heights with tight gaps. Each column moves at a different speed on scroll. It replaces the earlier "Spread Deck" idea **[LOCKED]**.
-- **CF-4 Selected Works: Sticky Stack, 4 projects (P0 content, P1 effect) [LOCKED].** Style: stacked tabs. Cards stick with an offset so every covered card keeps a visible tab strip (round project icon, short title, 1–3 category pills); covered cards shrink slightly and darken (depth effect; reference oaksun.studio), and on desktop a small "Open" label follows the cursor over a card. Categories are chosen per project from a fixed list (for example UI/UX, UI Design, Web Design, Mobile App, System, Visual Identity), maximum 3. The 01/02 numbering is not used **[LOCKED]**. Projects: KRIS, Turahan, E-Kepegawaian UNY, Kemenag Kab. Bantul Portal. Order: KRIS, E-Kepegawaian, Kemenag Bantul, Turahan. A **More Works** text link sits in the section header (always visible), and a **See All Work** pill button sits below the last card, outside the stack (not a card, never sticky), and links to `/works` **[LOCKED]**.
-- **CF-7 About and Journey (P1).** About story, "How I Work", availability status, and a vertical timeline of 4–5 experiences with a "View full journey" link on the landing page. Content must match the owner's CV. No Download CV, no KKN entry.
+- **CF-4 Selected Works: Sticky Stack, 4 projects (P0 content, P1 effect) [LOCKED].** Style: stacked tabs. Cards stick with an offset so every covered card keeps a visible tab strip (round project icon, short title, 1–3 category pills); covered cards shrink slightly and darken (depth effect; reference oaksun.studio), and on desktop a small "Open" label follows the cursor over a card. Categories are chosen per project from a fixed list (for example UI/UX, UI Design, Web Design, Mobile App, System, Visual Identity), maximum 3. The 01/02 numbering is not used **[LOCKED]**. Projects: KRIS, Turahan, E-Kepegawaian UNY, Kemenag Kab. Bantul Portal. Order: KRIS, E-Kepegawaian, Kemenag Bantul, Turahan. A **See All Work** pill button sits below the last card, outside the stack (not a card, never sticky), and links to `/works` **[LOCKED]**.
+- **CF-7 About and Journey (P1).** About preview in the owner's v1 layout (portrait, "Who is Indra?", paragraph, More About Me button, skill pills, stats) and a "My Career Journey" timeline in the owner's v1 style (5 entries on the landing page with a "View full journey" link; full list on `/about`). Content must match the owner's CV and v1 data. No Download CV, no KKN entry.
 
 ### Works pages (`/works` and `/works/<slug>`)
 The Selected Works section on the landing page (CF-4) is separate from these pages.
@@ -116,7 +116,7 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] Falls back to a plain vertical list at 720 px and below, with reduced motion, or without JavaScript.
 - [ ] Whole card is clickable and keyboard accessible.
 - [ ] On desktop (hover and fine pointer) an "Open" label follows the cursor over a card; it is off on touch and with reduced motion. Covered cards shrink slightly (about 0.96 per level) and darken, `transform`/`opacity` only.
-- [ ] The "More Works →" link in the section header and the "See All Work" button below the stack both go to `/works`. The button is a normal element outside the stack (not sticky, not a card) and stays a normal full-width-on-phone button in the plain-list fallback.
+- [ ] The "See All Work" button below the stack goes to `/works`. It is a normal outlined pill button outside the stack (not sticky, not a card), always visible after the last card, never covered by the "Open" label, and a full-width button in the plain-list fallback. There is no "More Works" link in the section header.
 
 **CF-5 Works Archive**
 - [ ] No filter. Projects appear in two labelled groups on one page: Real Projects, then Case Studies; a group with no projects is not rendered.
@@ -134,8 +134,8 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] A "Next project" card closes the page.
 
 **CF-7 About and Journey**
-- [ ] Timeline has 4–5 entries from one data file used by both the landing page and About.
-- [ ] Names, roles and years match the owner's CV. Draft entries: Senopati Skin Center (Web Designer, Sep–Oct 2026); Kemenag Kab. Bantul (UI Design Intern, Feb–Apr 2025); Bidang RKSIU UNY (UI/UX Designer); Infinite Learning MSIB Batch 6 (Hipster in the first independent study, Hustler also helping design in the second); Finalist, National UI/UX Design Competition, Universitas Jambi (2024). Periods and project names are taken from the owner's CV and added when provided; an entry without confirmed data is not shown.
+- [ ] Timeline has 5 entries on the landing page and the full list on About, from one data file; the progress line and node colors follow scroll and are static with reduced motion.
+- [ ] Names, roles and years match the owner's CV and v1 data. Entries (from v1): Kemenag Kab. Bantul, IT Intern (UI Design), Feb–Apr 2025; Infinite Learning, UI/UX Design Mentee (Independent Study Program), Feb–Jun 2024; UNY Research Innovation & Industry Expo, Web & IT Team Member, Sep–Nov 2023; UNY, RKSIU, IT Team Member and UI/UX Designer, Feb–Dec 2023; Universitas Negeri Yogyakarta, Student (Informatics Engineering Education), Aug 2021–Dec 2025. Further entries (for example Senopati Skin Center, the second independent study) are added only when the owner confirms them.
 - [ ] "How I Work" is honest: AI tools assist the code under the owner's direction and review.
 - [ ] A missing logo is replaced with initials; no broken-image icons.
 
