@@ -48,7 +48,7 @@ Priority: P0 must ship, P1 important, P2 if time allows. Detailed checks are in 
 Section order: 1 Hero → 2 Showcase (Art Wall) → 3 About preview → 4 Selected Works → 5 Journey → 6 Pre-footer contact and footer.
 - **CF-2 Hero with Spotlight effect (P0 content, P1 effect) [LOCKED].** Name, role, short proof chips, status, and two calls to action: Explore Works (primary) and Contact (secondary, scrolls to the form). A soft accent glow follows the cursor behind the headline. No Download CV.
 - **CF-3 Showcase / Parallax Art Wall (P1).** A wall of exactly 9 images arranged in 3 groups (3 columns of 3 images), directly below the hero, like the reference at zainal.framer.website: full width, outer columns bleeding slightly past the viewport edges, images of mixed heights with tight gaps. Each column moves at a different speed on scroll. It replaces the earlier "Spread Deck" idea **[LOCKED]**.
-- **CF-4 Selected Works: Sticky Stack, 4 projects (P0 content, P1 effect) [LOCKED].** Style: stacked tabs. Cards stick with an offset so every covered card keeps a visible tab strip (round project icon, short title, 1–3 category pills); covered cards shrink slightly and darken (depth effect; reference oaksun.studio), and on desktop a small "Open" label follows the cursor over a card. Categories are chosen per project from a fixed list (for example UI/UX, UI Design, Web Design, Mobile App, System, Visual Identity), maximum 3. The 01/02 numbering is not used **[LOCKED]**. Projects: KRIS, Turahan, E-Kepegawaian UNY, Kemenag Kab. Bantul Portal. Order: KRIS, E-Kepegawaian, Kemenag Bantul, Turahan. A **More Works** text link sits in the section header (always visible), and a fifth card, the closing "More Works" card, ends the stack and links to `/works` **[LOCKED]**.
+- **CF-4 Selected Works: Sticky Stack, 4 projects (P0 content, P1 effect) [LOCKED].** Style: stacked tabs. Cards stick with an offset so every covered card keeps a visible tab strip (round project icon, short title, 1–3 category pills); covered cards shrink slightly and darken (depth effect; reference oaksun.studio), and on desktop a small "Open" label follows the cursor over a card. Categories are chosen per project from a fixed list (for example UI/UX, UI Design, Web Design, Mobile App, System, Visual Identity), maximum 3. The 01/02 numbering is not used **[LOCKED]**. Projects: KRIS, Turahan, E-Kepegawaian UNY, Kemenag Kab. Bantul Portal. Order: KRIS, E-Kepegawaian, Kemenag Bantul, Turahan. A **More Works** text link sits in the section header (always visible), and a **See All Work** pill button sits below the last card, outside the stack (not a card, never sticky), and links to `/works` **[LOCKED]**.
 - **CF-7 About and Journey (P1).** About story, "How I Work", availability status, and a vertical timeline of 4–5 experiences with a "View full journey" link on the landing page. Content must match the owner's CV. No Download CV, no KKN entry.
 
 ### Works pages (`/works` and `/works/<slug>`)
@@ -111,12 +111,12 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] Loads after the hero and does not affect hero LCP.
 
 **CF-4 Selected Works**
-- [ ] Exactly 4 project cards plus one closing "More Works" card; each project card has a tab strip (round icon with logo or initials, short title, 1–3 category pills) and a 16:10 image, and the whole card links to its case study.
+- [ ] Exactly 4 project cards and no fifth card; each project card has a tab strip (round icon with logo or initials, short title, 1–3 category pills) and a 16:10 image, and the whole card links to its case study.
 - [ ] Uses `position: sticky` and `transform`/`opacity`, computed in one rAF loop.
 - [ ] Falls back to a plain vertical list at 720 px and below, with reduced motion, or without JavaScript.
 - [ ] Whole card is clickable and keyboard accessible.
 - [ ] On desktop (hover and fine pointer) an "Open" label follows the cursor over a card; it is off on touch and with reduced motion. Covered cards shrink slightly (about 0.96 per level) and darken, `transform`/`opacity` only.
-- [ ] The "More Works" link in the section header and the closing card both go to `/works`; in the plain-list fallback the closing card becomes a full-width button.
+- [ ] The "More Works →" link in the section header and the "See All Work" button below the stack both go to `/works`. The button is a normal element outside the stack (not sticky, not a card) and stays a normal full-width-on-phone button in the plain-list fallback.
 
 **CF-5 Works Archive**
 - [ ] No filter. Projects appear in two labelled groups on one page: Real Projects, then Case Studies; a group with no projects is not rendered.
