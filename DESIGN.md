@@ -73,7 +73,7 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 | `text-xl` | clamp(1.5rem, 1.3rem + 1vw, 2rem) |
 | `text-2xl` | clamp(2rem, 1.5rem + 2.2vw, 3rem) |
 | `text-3xl` | clamp(2.5rem, 1.6rem + 4vw, 4.5rem) (page titles) |
-| `text-hero` | clamp(3rem, 1.5rem + 6vw, 6rem) (hero only) |
+| `text-hero` | clamp(2.5rem, 1rem + 4.5vw, 4.5rem) (hero only; 72px at 1440) |
 
 - Headings: `text-wrap: balance`, tight tracking on display. Body measure 60–75 characters (case-study text).
 - One highlight rule: highlighted words in headings use `accent`; one H2 weight site-wide.
@@ -107,7 +107,7 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 - Disabled only while submitting.
 
 ### Hero (Spotlight)
-- Layout: **centred** (reference: the owner's v1 hero and the Zainal hero). Order: greeting line "Hi! I'm Indra, UI/UX Designer" (small, `muted`, name in `fg`), then the headline "Designing with purpose, crafting clear experiences and usable interfaces." (three lines, `font-display`, final full stop in `accent`), then two buttons and the location line. Buttons: "Explore Works" (filled, `fg` background, arrow icon, scrolls to Selected Works) and "Let's Collaborate!" (outlined, arrow icon, scrolls to `#contact`). LinkedIn is not a hero button; it stays in the footer. There is no separate sub-copy. Everything is centred horizontally and the block is centred vertically in the first screen (`min-h-svh` minus the header). Headline in `font-display`, very tight tracking, final full stop in `accent`; sub-copy in `muted`, about 60 characters wide.
+- Layout: **centred** (reference: the owner's v1 hero and the Zainal hero). Order: greeting line "Hi! I'm Indra, UI/UX Designer" (small, `muted`, name in `fg`), then the headline "Designing with purpose, crafting clear experiences and usable interfaces." (three lines at 1024 px and wider, `font-display` Bold 700 (never ExtraBold), `text-hero`, line-height 1.05, tracking -0.03em, final full stop in `accent`; no forced no-wrap and no extra breakpoint: at 72 px the longest line is about 920 px and fits the 1120 px container), then two buttons and the location line. Buttons: "Explore Works" (filled, `fg` background, arrow icon, scrolls to Selected Works) and "Let's Collaborate!" (outlined, arrow icon, scrolls to `#contact`). LinkedIn is not a hero button; it stays in the footer. There is no separate sub-copy. Everything is centred horizontally and the block is centred vertically in the first screen (`min-h-svh` minus the header). Headline in `font-display`, very tight tracking, final full stop in `accent`; sub-copy in `muted`, about 60 characters wide.
 - Radial glow of `accent` (about 30% alpha) follows the pointer behind the headline. Pointer: fine only, never on touch or reduced motion. Hero is complete without it.
 
 ### Selected Works (Sticky Stack, 4 cards)
@@ -115,7 +115,7 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 - Below 720 px, reduced motion or no JS: plain vertical list. There is no fifth card. After the last card, outside the stack, a **"See All Work"** pill button (outlined, `font-heading`, 44 px minimum height, centred) links to `/works`; it is a normal element, never sticky and never covered, and the stack ends before it (reference: oaksun.studio).
 
 ### Showcase / Art Wall
-- Reference: Zainal wall (owner's video). Exactly 9 real images in 3 columns of 3, directly below the hero, full width. The middle column is wider than the side columns (grid columns `1fr 1.8fr 1fr`), and the outer columns bleed about 10% past the viewport edges. Tall tiles with mixed heights (ratios 16:10, 4:5, 3:4), 13 px gaps, `radius-card` corners. Parallax: each column translates vertically at a different speed while the page scrolls (for example 0.00, 0.08 and 0.16 of the scroll distance, opposite directions allowed), `transform` only, one rAF handler. Phone: reduced or off. **The wall is never shown with empty tiles:** it needs the 9 images in `src/assets/images/wall/`; until they exist the whole section is not rendered (no placeholder tiles, no text, no initials).
+- Reference: Zainal wall (owner's video). Exactly 9 real images in 3 columns of 3, directly below the hero, full width. The middle column is wider than the side columns (grid columns `1fr 1.8fr 1fr`), and the outer columns bleed about 10% past the viewport edges. Tall tiles with mixed heights (ratios 16:10, 4:5, 3:4), 13 px gaps, `radius-card` corners. Parallax: each column translates vertically at a different speed while the page scrolls (for example 0.00, 0.08 and 0.16 of the scroll distance, opposite directions allowed), `transform` only, one rAF handler. Phone: reduced or off. **Placeholders:** the wall always renders exactly 9 tiles. Slot N uses `src/assets/images/wall/wall-0N.(jpg|jpeg|png|webp)` when that file exists, otherwise a neutral dummy tile (a soft `surface` gradient, no text, no initials, no icon, `aria-hidden`). Replacing a dummy means dropping the file with the right name; no code change.
 
 ### Works Index (`/works`, no filter)
 - Two labelled groups on one page: "Real Projects", then "Case Studies". A group with no projects is not rendered.
