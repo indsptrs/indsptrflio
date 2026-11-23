@@ -81,7 +81,7 @@ Location: `src/scripts/`. Each module exports an `init()` and returns early when
 |---|---|---|
 | `scroll-loop.js` | One shared `requestAnimationFrame` scheduler; modules register a callback | stops when tab hidden or no listeners |
 | `spotlight.js` | Hero pointer glow | `pointer: fine` and not reduced motion |
-| `parallax-wall.js` | Art Wall column speeds, `transform` only | not reduced motion; weaker on phone |
+| `parallax-wall.js` | Showcase wall zoom-out scale and column Y offsets from one scroll progress, `transform` only | not reduced motion; weaker on phone |
 | `sticky-stack.js` | Scale and overlay on covered cards | width above 720 px, not reduced motion |
 | `reveal.js` | IntersectionObserver reveal, wipe, media dim, read focus | 2.5 s failsafe shows everything |
 | `chapter-tracker.js` | IntersectionObserver for active chapter, smooth scroll on click | none |
