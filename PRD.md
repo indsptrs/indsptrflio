@@ -136,7 +136,7 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 **CF-7 About and Journey**
 - [ ] Timeline has 5 entries on the landing page and the full list on About, from one data file; the progress line and node colors follow scroll and are static with reduced motion.
 - [ ] Names, roles and years match the owner's CV and v1 data. Entries (from v1): Kemenag Kab. Bantul, IT Intern (UI Design), Feb–Apr 2025; Infinite Learning, UI/UX Design Mentee (Independent Study Program), Feb–Jun 2024; UNY Research Innovation & Industry Expo, Web & IT Team Member, Sep–Nov 2023; UNY, RKSIU, IT Team Member and UI/UX Designer, Feb–Dec 2023; Universitas Negeri Yogyakarta, Student (Informatics Engineering Education), Aug 2021–Dec 2025. Further entries (for example Senopati Skin Center, the second independent study) are added only when the owner confirms them.
-- [ ] "How I Work" is honest: AI tools assist the code under the owner's direction and review.
+- [ ] About shows the "My Work Process" section (4 numbered cards, copy from the owner's v1) between the story and the full Journey; wording matches v1 and is read from `site.js`.
 - [ ] A missing logo is replaced with initials; no broken-image icons.
 
 **CF-8 Contact and footer**

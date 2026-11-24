@@ -53,7 +53,7 @@ All content lives in `src/data/`. Components read data; they never contain copy.
 
 **`experience.js`** (array): `{ organization, role, period, summary }`. Single source for the Landing Journey (4–5 entries) and the About page. Must match the owner's CV. KKN is not included.
 
-**`site.js`**: name, role line, location ("Bogor, Indonesia"), social links (Dribbble, LinkedIn, Instagram), availability text. No email, no phone, no address.
+**`site.js`**: `process` (array of `{ title, text }`, 4 steps for About), name, role line, location ("Bogor, Indonesia"), social links (Dribbble, LinkedIn, Instagram), availability text. No email, no phone, no address.
 
 **Build-time data check** (`scripts/check-data.mjs`, run with `npm run check:data`): prints warnings during development and fails the build when run with `--strict`, which the release build and the production CI job use. It fails if a rendered string contains "TBD", "lorem", "placeholder" or "TODO"; if a project is missing `cover`, `summary`, `result`, `type` or `categories`, or has more than 3 categories; if a slug repeats; or if `featured` projects are not exactly 4.
 
@@ -63,7 +63,7 @@ All content lives in `src/data/`. Components read data; they never contain copy.
 | `/` | `src/pages/index.astro` | Hero, Art Wall, About preview, Selected Works, Journey |
 | `/works` | `src/pages/works/index.astro` | One grid with filter pills (All, Projects, Case Studies, Explorations) |
 | `/works/<slug>` | `src/pages/works/[slug].astro` | Generated with `getStaticPaths()` from `src/data/projects.js` |
-| `/about` | `src/pages/about.astro` | Story, How I Work, full Journey |
+| `/about` | `src/pages/about.astro` | Story, My Work Process, full Journey |
 | `/404` | `src/pages/404.astro` | Styled not-found page |
 | `/api/contact` | `api/contact.js` | POST only |
 

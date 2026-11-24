@@ -139,7 +139,13 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 ### Journey Timeline
 - Reference: the owner's v1 "My Career Journey" (video). Two columns on desktop: left, eyebrow "Experience" with the three-dot mark, heading "My Career Journey" and a short description (sticky while the list scrolls); right, a vertical timeline: a thin `line` track with round nodes; a blue (`accent`) progress line fills as the section scrolls (`transform: scaleY`, one rAF handler) and each node turns `accent` once passed. Each entry is a `surface` card: round initials chip, role (small, `accent`), organisation (`font-heading`, `fg`), place or programme (`muted`), and the date range on the right. No expand chevron until entries have real details. 5 entries on the landing page, then a "View full journey" link to `/about`; reduced motion shows the line filled. Data from `src/data/experience.js`.
 
+### Work Process (About page)
+- Reference: the owner's v1 "My Work Process" section. Centred: eyebrow "My Work Process" with the three-dot mark, heading "The Way I Design Experiences" (`font-display`, the words "Design Experiences" in `accent`), then a two-column grid of four cards (one column on phone), gap on the Fibonacci scale.
+- Card: `surface` background, 1 px `line` border, `radius-card`. Top row: a dashed-outline pill with the number ("01." to "04.", `accent`, small) followed by a dashed `accent` line that fills the rest of the row. Below: the step title in `font-heading` and one `muted` sentence. A faint copy of the card edge peeks out behind each side (decorative, `aria-hidden`, no motion). Cards use the normal reveal motion.
+- Copy (from v1, use verbatim): 01. Research & Analyze: "Understanding users, business goals, and product requirements before any pixel is drawn." 02. Plan & Structure: "Mapping user flows and information structure so the experience feels clear and logical." 03. Design & Prototype: "Turning ideas into wireframes, polished interfaces, and clickable prototypes." 04. Refine & Deliver: "Improving the design with feedback, then handing over clean files and design systems." Data lives in `site.js` (`process` array of `{ title, text }`), never in the component.
+
 ### Contact Form (pre-footer)
+- Space between the last content section and the Contact block is 89 / 144 (section spacing). Space between the end of the form and the footer is also 89 / 144; the footer never touches the form.
 - Three fields: Name, Email, Message. Field: `surface` background, 1 px `line`, `radius-card` minus 4, `text-base` (16 px minimum to avoid iOS zoom). No scroll effects on fields.
 - Footer: location, Dribbble, LinkedIn, Instagram links. No email, no CV link.
 
