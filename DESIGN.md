@@ -84,7 +84,7 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 - Breakpoints: 640, 768, 1024, 1280 (Tailwind defaults). Design phone, tablet and desktop separately; do not just shrink desktop.
 - Spacing scale (Fibonacci), token `space-1…8`: 4, 8, 13, 21, 34, 55, 89, 144 px. Section vertical spacing: 89 px (phone/tablet) and 144 px (desktop) between major sections.
 - Split layouts use about 61.8 / 38.2 (e.g. case-study content vs sticky panel).
-- Image ratios: 1:1, 3:2, 16:10 only (Art Wall images may also use 4:5 and 3:4). Project cards use 16:10.
+- Image ratios: 1:1, 3:2, 16:10 only (Showcase tiles use 16:10 in the middle column and 8:9 in the outer columns). Project cards use 16:10.
 - Radius tokens: `radius-card` 16 px, `radius-media` 24 px, `radius-pill` full. No sharp corners.
 - No horizontal overflow from 320 to 1920 px; touch targets ≥ 44 px.
 - Header and navigation: keep the approved v1 elements: INDRA. wordmark left, Home / Works / About centred, theme toggle and Contact on the right (phone: INDRA. and a menu button). Colors, fonts and radius come from the v2 tokens.
@@ -116,7 +116,7 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 
 ### Showcase (scroll-linked wall)
 - Name in code and docs: **Showcase** (scroll-linked wall). Reference: the owner's Zainal video. It is NOT a plain column-speed parallax; it is scroll-linked: a zoom-out scale plus vertical offsets between columns, both driven by one progress value.
-- Layout: exactly 9 images in 3 columns of 3, directly below the hero, full width. Grid columns `1fr 1.8fr 1fr` (middle column wider), 13 px gaps, `radius-card`, mixed ratios (16:10, 4:5, 3:4). The wall sits in an `overflow: hidden` frame the width of the viewport.
+- Layout: exactly 9 images in 3 columns of 3, directly below the hero, full width. Grid columns `1fr 1.8fr 1fr` (middle column wider), 13 px gaps, `radius-card`, uniform rectangles: every row has the same height; middle column tiles 16:10, outer column tiles 8:9 (so a row lines up as one band). No mixed heights. The wall sits in an `overflow: hidden` frame the width of the viewport.
 - Progress `p` (0 to 1): `p = clamp((vh - rect.top) / rect.height, 0, 1)` where `rect` is the section. `p = 0` when the section top enters the bottom of the viewport; `p = 1` when the section bottom reaches the bottom of the viewport.
 - Zoom-out: the whole wall scales from `1.35` at `p = 0` to `1` at `p = 1` (`transform: scale`, origin centre). At the start the middle column is dominant and the outer columns are cropped by the viewport edge; at the end all three columns sit fully in view. Scrolling back up reverses it (zoom-in). Linear in `p` with light smoothing only.
 - Column offsets: the middle column starts `-55 px` and the outer columns start `+89 px` on the Y axis and all three move to `0` at `p = 1` (`translateY`), so the gaps between cards start misaligned and line up neatly at the bottom of the section. Values scale with a CSS variable so they can be tuned in one place.
