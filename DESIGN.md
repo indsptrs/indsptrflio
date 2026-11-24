@@ -97,7 +97,7 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 - Whole card clickable, keyboard focusable.
 
 ### Badges and Tags
-- Category pills (max 3 per project, text only, neutral `line` border, `muted` text) appear on project cards and stack tabs. "Real Projects" and "Case Studies" appear only as group headings on `/works`.
+- Category pills (max 3 per project, text only, neutral `line` border, `muted` text) appear on project cards and stack tabs. "Projects", "Case Studies" and "Explorations" appear only as filter labels on `/works` and as group headings on `/works`.
 - Pill, `text-xs`. "Real project" badge: accent border and text. "Case study" badge: neutral `line` border, `muted` text.
 - Tech/status pills: inline-flex, small dot (6 px) in `accent` with a soft glow before the text.
 
@@ -123,11 +123,12 @@ Three font families only. Self-hosted `.woff2` in `public/fonts/`, `@font-face` 
 - Only `transform` is animated. One handler in `scroll-loop.js`, read once per frame. Phone (< 768 px) and reduced motion: no animation, wall rendered in its final state (`scale 1`, all offsets `0`), columns collapse to 2 or 3 narrow columns without bleed.
 - **Placeholders:** the wall always renders exactly 9 tiles. Slot N uses `src/assets/images/wall/wall-0N.(jpg|jpeg|png|webp)` when that file exists, otherwise a neutral dummy tile (a soft `surface` gradient, no text, no initials, no icon, `aria-hidden`). Replacing a dummy means dropping the file with the right name; no code change.
 
-### Works Index (`/works`, no filter)
-- Two labelled groups on one page: "Real Projects", then "Case Studies". A group with no projects is not rendered.
-- Layout (reference: Super 8 work page, without its filter chips): page header with a large title "Selected Work" in `font-display` whose last word uses `accent`, and a short description aligned right on desktop. Below it, a **two-column grid of image cards** (one column on phone). Each card: 16:10 image with `radius-media`, 1–3 category pills overlaid at the bottom-left of the image on a `surface` pill, and the title below the image (`font-heading`). Grid gap uses the Fibonacci scale. Under each group heading the grid repeats.
-- Uses the same project data and the same card hover rules as the landing Selected Works (see Project Card). No sticky stacking on this page; cards reveal with the normal reveal motion.
-- Every entry is a full link; the preview never hides the title; no filter controls.
+### Works Index (`/works`, with filter pills)
+- Reference: the owner's Super 8 style Works page (filter pills under the title). Page header: large title "Selected Work" in `font-display` (last word "Work" in `accent`). Under it a thin `line` rule, then one row: the filter pills on the left and a short description aligned right on desktop (the description text comes from `site.js`; omitted if absent; wraps under the pills on phone).
+- Filter pills (short labels): **All**, **Projects**, **Case Studies**, **Explorations**. "All" is selected by default. Pill style: `font-body` small, `radius-full`, 1 px `line` border, `muted` text; selected pill = `fg` background with `ink` text. A pill whose category has no entries is not rendered. Pills are real `<button>` elements in a group with `aria-pressed`; keyboard operable; visible focus ring. The filter works with vanilla JS by toggling the `hidden` attribute on cards (no page reload, no layout animation); with JS off, all cards show. The count of visible cards is announced in a polite live region.
+- Grid: two columns from 768 px (one column below), gap 13 px. One flat grid, no group headings. Each card: image 4:3 with `radius-media`, and one `surface` pill overlaid at the bottom-left of the image holding the project name, a small dot, and its 1 to 2 category words (for example "KRIS · UI/UX"). No separate title below the image. The whole card is one link with an accessible name (project name and type).
+- Categories come from `type` (`project`, `case-study`, `exploration`), not from the free-text `categories`, which only fill the overlay pill.
+- Same project data as the landing Selected Works; no sticky stacking; cards use the normal reveal motion. Hover: image scales to 1.03 inside its frame (transform only); touch has no hover dependence.
 
 ### Case Study (split-screen)
 - Left panel sticky: project name, meta (role, duration, tools, platform, live link), chapter list with active marker. Right: narrative and images. Phone/tablet: horizontal chapter bar stuck at top; meta becomes a compact block.

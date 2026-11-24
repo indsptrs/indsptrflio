@@ -53,7 +53,7 @@ Section order: 1 Hero → 2 Showcase (Art Wall) → 3 About preview → 4 Select
 
 ### Works pages (`/works` and `/works/<slug>`)
 The Selected Works section on the landing page (CF-4) is separate from these pages.
-- **CF-5 Works Archive (P0) [LOCKED, no Spread Deck].** No filter: projects are shown in two labelled groups, Real Projects then Case Studies. Layout (reference: Super 8 work page, without its filter chips): large page title, then a two-column grid of image cards (one column on phone) with category pills overlaid on the image and the title below, scrolled normally without sticky stacking. Details in `DESIGN.md`. Real: KRIS, E-Kepegawaian, Kemenag Bantul. Case Study: Turahan. Senopati (Real), SmarLo and SkuyLomba (Case Study) are added to `/works` when their content is ready; until then `/works` lists the 4 featured projects.
+- **CF-5 Works Archive (P0) [LOCKED, no Spread Deck].** A single grid of image cards with short filter pills under the page title (reference: the owner's Super 8 style Works page): All, Projects, Case Studies, Explorations (an empty category pill is not shown). Two-column grid (one column on phone); each card has a 4:3 image and an overlaid name pill with 1 to 2 category words; scrolled normally without sticky stacking. Details in `DESIGN.md`. Projects: KRIS, E-Kepegawaian, Kemenag Bantul, Senopati. Case Studies: Turahan, SmarLo, SkuyLomba. Explorations: added when the owner provides them.
 - **CF-6 Case Study, sticky split-screen (P0).** Left panel is sticky (project name, meta, chapter list with active marker). Right side holds narrative and images. Chapters: Overview, Problem, My Role and Tech Stack, Final UI, Process and Architecture, Results, Next Project. Chapters without content are hidden.
 
 ### Contact
@@ -74,7 +74,7 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 5. Reaches the pre-footer form and sends a message, or opens LinkedIn from the footer.
 
 **Flow B: Hiring manager**
-1. Opens `/works` and scans the two groups, Real Projects and Case Studies.
+1. Opens `/works`, scans the grid and uses the filter pills (Projects, Case Studies, Explorations).
 2. Opens a case study and follows chapters from the sticky panel (Problem, Role, Final UI, Process, Results).
 3. Opens the next project from the "Next project" card, or opens `/about` for the journey.
 4. Sends a message from the pre-footer form.
@@ -119,9 +119,9 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] The "See All Work" button below the stack goes to `/works`. It is a normal outlined pill button outside the stack (not sticky, not a card), always visible after the last card, never covered by the "Open" label, and a full-width button in the plain-list fallback. There is no "More Works" link in the section header.
 
 **CF-5 Works Archive**
-- [ ] No filter. Projects appear in two labelled groups on one page: Real Projects, then Case Studies; a group with no projects is not rendered.
+- [ ] Filter pills (All, Projects, Case Studies, Explorations) toggle card visibility without a reload; "All" is selected by default; a pill with no entries is not rendered; pills are buttons with `aria-pressed`; with JS off every card shows.
 - [ ] Every project entry is a link with a clear accessible name (title and type) and is keyboard focusable.
-- [ ] Each card shows a 16:10 image, the title and 1–3 category pills; every card has the same layout. Two columns from 768 px, one column below.
+- [ ] Each card shows a 4:3 image with an overlaid pill (project name and 1 to 2 category words); every card has the same layout. Two columns from 768 px, one column below.
 - [ ] Hover or preview effects have a touch equivalent (a visible thumbnail) and never hide the project title.
 
 **CF-6 Case Study**

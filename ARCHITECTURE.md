@@ -43,7 +43,7 @@ All content lives in `src/data/`. Components read data; they never contain copy.
 **`projects.js`** (array, one object per project)
 - `slug` (string, unique, kebab-case)
 - `shortName` (string, e.g. "KRIS"), `fullName` (string, optional)
-- `type` (`"real"` | `"case-study"`), used only to group projects on `/works`
+- `type` (`"project"` | `"case-study"` | `"exploration"`), used for the filter pills on `/works`
 - `categories` (array of 1–3 strings from a fixed list, for example `UI/UX`, `UI Design`, `Web Design`, `Mobile App`, `System`, `Visual Identity`) and `icon` (optional logo; initials are the fallback)
 - `featured` (boolean) and `featuredOrder` (number, only the 4 Selected Works)
 - `year`, `role`, `duration`, `platform`, `tools` (array), `liveUrl` (optional)
@@ -61,7 +61,7 @@ All content lives in `src/data/`. Components read data; they never contain copy.
 | Path | File | Notes |
 |---|---|---|
 | `/` | `src/pages/index.astro` | Hero, Art Wall, About preview, Selected Works, Journey |
-| `/works` | `src/pages/works/index.astro` | Project index in two groups (Real Projects, Case Studies); no filter |
+| `/works` | `src/pages/works/index.astro` | One grid with filter pills (All, Projects, Case Studies, Explorations) |
 | `/works/<slug>` | `src/pages/works/[slug].astro` | Generated with `getStaticPaths()` from `src/data/projects.js` |
 | `/about` | `src/pages/about.astro` | Story, How I Work, full Journey |
 | `/404` | `src/pages/404.astro` | Styled not-found page |

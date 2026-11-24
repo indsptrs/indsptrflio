@@ -116,7 +116,7 @@ Task order:
 2. Header, Footer, global Pre-Footer contact (UI only).
 3. Landing: Hero, About preview, Selected Works (Sticky Stack, 4 projects), Journey. Wait for feedback.
 4. Art Wall (parallax) and Hero spotlight.
-5. Works index (two groups: Real Projects, Case Studies; no filter).
+5. Works index (one grid with filter pills: All, Projects, Case Studies, Explorations).
 6. Case Study template (sticky split-screen, chapter tracker) and project data.
 7. About page.
 8. Contact function `api/contact.js` and form wiring; real test send.
