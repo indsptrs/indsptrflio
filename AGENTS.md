@@ -47,9 +47,9 @@ Not allowed: Laravel/PHP, Blade, hash-based routing, Docker, GSAP, Framer Motion
 ├─ src/
 │  ├─ assets/images/        # source images, processed by astro:assets <Image />
 │  ├─ pages/                # index, works/index, works/[slug], about, 404
-│  ├─ layouts/              # BaseLayout (head, theme init, header, pre-footer, footer)
+│  ├─ layouts/              # BaseLayout (head, theme init, header, footer CTA, footer)
 │  ├─ components/
-│  │  ├─ layout/            # Header, Footer, ContactForm
+│  │  ├─ layout/            # Header, Footer (CTA + row), ContactForm
 │  │  ├─ sections/          # Hero, ArtWall, AboutPreview, SelectedWorks, Journey
 │  │  └─ ui/                # Button, Card, Tag, ThemeToggle, ChapterNav
 │  ├─ data/                 # projects.js, experience.js, site.js
@@ -68,13 +68,13 @@ Not allowed: Laravel/PHP, Blade, hash-based routing, Docker, GSAP, Framer Motion
 Do not create files outside this structure without asking. Standard tooling files are allowed without asking: `package.json`, `package-lock.json`, `.gitignore`, `.nvmrc`, `astro.config.mjs`, `eslint` config, `.env.example`.
 
 ## 05. Animation, Performance & Theme Rules
-- Scroll-bound mechanics (Sticky Stack, Art Wall parallax) share one `requestAnimationFrame` loop and read layout once per frame.
+- Scroll-bound mechanics (Sticky Stack, Showcase wall) share one `requestAnimationFrame` loop and read layout once per frame.
 - Use `IntersectionObserver` for the case-study chapter tracker, reveal effects and lazy behaviour.
 - `loading="lazy"` on every image except the hero image, which uses `fetchpriority="high"`.
 - Respect `prefers-reduced-motion`: no parallax, no sticky stack scaling, opacity-only reveals. Content must always remain visible if JS or the observer fails (2.5 s failsafe).
 - Cursor spotlight (hero) runs only for `pointer: fine` and not for reduced motion. Hero is complete and readable without it.
 - Motion tokens: easing `cubic-bezier(.22,1,.36,1)`, durations 500/800/1000 ms, stagger 80 ms, reveal distance 24 px (16 px phone). Effects play once per visit. Not used on header, footer or form fields.
-- Budgets (build fails review if exceeded): initial JS ≤ 100 KB gzip, CSS ≤ 30 KB gzip, hero image ≤ 150 KB, first screen ≤ 500 KB, Art Wall thumbnails ≤ 40 KB each.
+- Budgets (build fails review if exceeded): initial JS ≤ 100 KB gzip, CSS ≤ 30 KB gzip, hero image ≤ 150 KB, first screen ≤ 500 KB, Showcase thumbnails ≤ 40 KB each.
 - Images: rendered through `<Image />`, which outputs AVIF/WebP with `srcset`. Preload only two font files.
 
 ### Themes (Dark and Light)
@@ -113,9 +113,9 @@ For every task:
 
 Task order:
 1. Setup: Astro, Tailwind v4, tokens, fonts, BaseLayout, theme init, CI.
-2. Header, Footer, global Pre-Footer contact (UI only).
+2. Header, Footer (CTA + row), `/contact` page (UI only).
 3. Landing: Hero, About preview, Selected Works (Sticky Stack, 4 projects), Journey. Wait for feedback.
-4. Art Wall (parallax) and Hero spotlight.
+4. Showcase wall (scroll-linked) and Hero spotlight.
 5. Works index (one grid with filter pills: All, Projects, Case Studies, Explorations).
 6. Case Study template (sticky split-screen, chapter tracker) and project data.
 7. About page.

@@ -51,23 +51,24 @@ All content lives in `src/data/`. Components read data; they never contain copy.
 - `cover` (imported image), `og` (path in `public/og/`)
 - `chapters` (array): `{ id, title, paragraphs[], images[] }`. Chapters: `overview`, `problem`, `role-stack`, `final-ui`, `process`, `results`. A chapter with no paragraphs and no images is not rendered and not listed in the chapter panel.
 
-**`experience.js`** (array): `{ organization, role, period, summary }`. Single source for the Landing Journey (4–5 entries) and the About page. Must match the owner's CV. KKN is not included.
+**`experience.js`** (array): `{ organization, role, period, url? }` (`summary` optional, unused by the row list). `url` only when the owner provides a real link; no url means a plain row. Single source for the Landing Journey (4–5 entries) and the About page. Must match the owner's CV. KKN is not included.
 
-**`site.js`**: `process` (array of `{ title, text }`, 4 steps for About), name, role line, location ("Bogor, Indonesia"), social links (Dribbble, LinkedIn, Instagram), availability text. No email, no phone, no address.
+**`site.js`**: `process` (array of `{ title, text }`, 4 steps for About), name, role line, location ("Bogor, Indonesia"), social links (Dribbble, LinkedIn, Instagram; Behance only if the owner provides a URL), `contactInterests` (the select options), availability text. No email, no phone, no address.
 
 **Build-time data check** (`scripts/check-data.mjs`, run with `npm run check:data`): prints warnings during development and fails the build when run with `--strict`, which the release build and the production CI job use. It fails if a rendered string contains "TBD", "lorem", "placeholder" or "TODO"; if a project is missing `cover`, `summary`, `result`, `type` or `categories`, or has more than 3 categories; if a slug repeats; or if `featured` projects are not exactly 4.
 
 ## 05. Routing Rules
 | Path | File | Notes |
 |---|---|---|
-| `/` | `src/pages/index.astro` | Hero, Art Wall, About preview, Selected Works, Journey |
+| `/` | `src/pages/index.astro` | Hero, Showcase, About preview, Selected Works, Journey |
 | `/works` | `src/pages/works/index.astro` | One grid with filter pills (All, Projects, Case Studies, Explorations) |
 | `/works/<slug>` | `src/pages/works/[slug].astro` | Generated with `getStaticPaths()` from `src/data/projects.js` |
 | `/about` | `src/pages/about.astro` | Story, My Work Process, full Journey |
+| `/contact` | `src/pages/contact.astro` | Heading, form, "Stay connected" card. Footer CTA hidden here |
 | `/404` | `src/pages/404.astro` | Styled not-found page |
 | `/api/contact` | `api/contact.js` | POST only |
 
-- Hash is used only for in-page anchors: `#contact`, and chapter ids such as `#problem`.
+- Hash is used only for in-page anchors such as chapter ids (`#problem`). There is no `#contact` anchor; contact is the `/contact` route.
 - Trailing slash policy: `trailingSlash: 'never'`, set once in `astro.config.mjs`.
 - Every route is a full page load (no client-side router, no view transitions). Focus and scroll follow browser defaults, including back/forward restoration. Do not add scripts that move focus. The skip-to-content link covers keyboard users. If a client-side router is ever added, revisit this rule.
 - Each page sets its own `<title>` through `BaseLayout.astro`.
@@ -97,7 +98,7 @@ Rules:
 ### Contact Function (`api/contact.js`)
 Request: `POST /api/contact`, `Content-Type: application/json`.
 ```json
-{ "name": "string", "email": "string", "message": "string", "website": "" }
+{ "name": "string", "email": "string", "interest": "string", "message": "string", "website": "" }
 ```
 `website` is the honeypot: hidden from people, must be empty.
 
@@ -106,14 +107,14 @@ Server steps, in order:
 2. Check the `Origin` header against an allow-list (403 otherwise). The list is every entry of `ALLOWED_ORIGINS` (comma-separated, for example the production domain) plus `https://${process.env.VERCEL_URL}`, which Vercel sets for each deployment, so Preview URLs pass. Never allow a wildcard such as `*.vercel.app`. The check is a basic guard against other sites posting to the endpoint, not strong protection, because non-browser clients can send any header; the honeypot and rate limit remain necessary.
 3. Parse JSON with a body size limit (about 10 KB).
 4. If `website` is not empty, return `{ ok: true }` without sending (silent drop).
-5. Validate: name 1–100 characters; email valid format, ≤ 200; message 10–2000 characters. Trim all.
+5. Validate: name 1–100 characters; email valid format, ≤ 200; `interest` must be one of the allow-list values (`UI/UX Design`, `Web Design`, `Other`; the list is a constant shared in one place, and an unknown value is `invalid_input`); message 10–2000 characters. Trim all.
 6. Rate limit by IP: 5 requests per 10 minutes. This is an in-memory best effort (serverless instances do not share memory). If spam appears, move to a shared store later.
 7. Call Resend `POST https://api.resend.com/emails` with `Authorization: Bearer ${RESEND_API_KEY}`:
    - `from`: `CONTACT_FROM_EMAIL` (default `onboarding@resend.dev`)
    - `to`: `CONTACT_TO_EMAIL`
    - `reply_to`: the visitor's email
    - `subject`: `New portfolio inquiry from <name>`
-   - body as plain text (no HTML), so visitor input cannot inject markup
+   - body as plain text (no HTML), so visitor input cannot inject markup; it lists name, email, interest, then the message
 8. Return `{ ok: true }` (200), or `{ ok: false, error: "invalid_input" | "rate_limited" | "send_failed" }` with generic messages. Never return Resend's raw error.
 
 Logging: log only status codes and error codes. Never log the key, the destination email, or message content.

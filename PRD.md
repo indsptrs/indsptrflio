@@ -41,15 +41,15 @@ User stories:
 Priority: P0 must ship, P1 important, P2 if time allows. Detailed checks are in Section 06.
 
 ### Routing and structure
-- **CF-1 Path-based navigation (P0).** Routes `/`, `/works`, `/works/<slug>`, `/about`, 404. Hash is used only for in-page anchors (`#contact`, chapter ids). Header and navigation keep the approved v1 elements with v2 colors. At the top of the page the header has no capsule and follows the page container; after about 80 px it becomes a compact floating blurred pill (reference: Super 8 header) **[LOCKED]**.
+- **CF-1 Path-based navigation (P0).** Routes `/`, `/works`, `/works/<slug>`, `/about`, `/contact`, 404. Hash is used only for in-page anchors (chapter ids). Header and navigation keep the approved v1 elements with v2 colors. At the top of the page the header has no capsule and follows the page container; after about 80 px it becomes a compact floating blurred pill (reference: Super 8 header) **[LOCKED]**.
 - **CF-12 SEO, accessibility basics, 404 (P1).** Per-page title, description, Open Graph image per project, favicon, skip-to-content, styled 404.
 
 ### Landing page (60-second funnel)
-Section order: 1 Hero → 2 Showcase (Art Wall) → 3 About preview → 4 Selected Works → 5 Journey → 6 Pre-footer contact and footer.
-- **CF-2 Hero with Spotlight effect (P0 content, P1 effect) [LOCKED].** Centred layout (as in the owner's v1 hero). Greeting "Hi! I'm Indra, UI/UX Designer", headline "Designing with purpose, crafting clear experiences and usable interfaces.", two calls to action: Explore Works (primary, goes to the Selected Works section) and Let's Collaborate! (secondary, outlined, with an arrow icon, scrolls to the contact form), and the location line. A soft accent glow follows the cursor behind the headline. No Download CV.
+Section order: 1 Hero → 2 Showcase → 3 About preview → 4 Selected Works → 5 Journey → 6 Footer call-to-action and footer.
+- **CF-2 Hero with Spotlight effect (P0 content, P1 effect) [LOCKED].** Centred layout (as in the owner's v1 hero). Greeting "Hi! I'm Indra, UI/UX Designer", headline "Designing with purpose, crafting clear experiences and usable interfaces.", two calls to action: Explore Works (primary, goes to the Selected Works section) and Let's Collaborate! (secondary, ghost, with an arrow icon, links to `/contact`), and the location line. A soft accent glow follows the cursor behind the headline. No Download CV.
 - **CF-3 Showcase (scroll-linked wall) (P1).** A wall of exactly 9 images arranged in 3 groups (3 columns of 3 images), directly below the hero, like the reference at zainal.framer.website: full width, outer columns bleeding slightly past the viewport edges, images of mixed heights with tight gaps. The effect is scroll-linked: the wall zooms out (scale 1.35 to 1) as the section scrolls through, and the three columns start with different vertical offsets that line up at the end of the section (reversible). It replaces the earlier "Spread Deck" idea **[LOCKED]**.
 - **CF-4 Selected Works: Sticky Stack, 4 projects (P0 content, P1 effect) [LOCKED].** Style: stacked tabs. Cards stick with an offset so every covered card keeps a visible tab strip (round project icon, short title, 1–3 category pills); covered cards shrink slightly and darken (depth effect; reference oaksun.studio), and on desktop a small "Open" label follows the cursor over a card. Categories are chosen per project from a fixed list (for example UI/UX, UI Design, Web Design, Mobile App, System, Visual Identity), maximum 3. The 01/02 numbering is not used **[LOCKED]**. Projects: KRIS, Turahan, E-Kepegawaian UNY, Kemenag Kab. Bantul Portal. Order: KRIS, E-Kepegawaian, Kemenag Bantul, Turahan. A **See All Work** pill button sits below the last card, outside the stack (not a card, never sticky), and links to `/works` **[LOCKED]**.
-- **CF-7 About and Journey (P1).** About preview in the owner's v1 layout (portrait, "Who is Indra?", paragraph, More About Me button, skill pills, stats) and a "My Career Journey" timeline in the owner's v1 style (5 entries on the landing page with a "View full journey" link; full list on `/about`). Content must match the owner's CV and v1 data. No Download CV, no KKN entry.
+- **CF-7 About and Journey (P1).** About preview in the owner's v1 layout (portrait, "Who is Indra?", paragraph, More About Me button, skill pills, stats) and a "My Career Journey" row list (reference: owner's image, 25 Nov: date, bold role, organisation, arrow; hairline dividers; hovered row gets a rounded surface with lime role and arrow). 5 entries on the landing page with a "View full journey" link; full list on `/about`. Content must match the owner's CV and v1 data. No Download CV, no KKN entry.
 
 ### Works pages (`/works` and `/works/<slug>`)
 The Selected Works section on the landing page (CF-4) is separate from these pages.
@@ -57,35 +57,35 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - **CF-6 Case Study, sticky split-screen (P0).** Left panel is sticky (project name, meta, chapter list with active marker). Right side holds narrative and images. Chapters: Overview, Problem, My Role and Tech Stack, Final UI, Process and Architecture, Results, Next Project. Chapters without content are hidden.
 
 ### Contact
-- **CF-8 Global pre-footer contact form and footer (P0).** A three-field form (Name, Email, Message) above the footer on every page. Footer stays like v1: location (Bogor, Indonesia) plus Dribbble, LinkedIn and Instagram links. No email address, no Download CV. **[LOCKED]** The form sends through a Vercel function to Resend. Secrets live only in Vercel environment variables.
+- **CF-8 Contact page and footer (P0) [LOCKED].** A dedicated `/contact` page (reference: the owner's contact image, 25 Nov) with the heading "Let's talk about your next project.", a form (Your name, Email, "I'm interested in" select defaulting to "UI/UX Design", Your message) and a lime "Stay connected" card with Dribbble, LinkedIn and Instagram links (Behance only if the owner supplies a URL). Every page except `/contact` ends with a footer call-to-action ("Got a project? Let's talk." and a "Start a conversation" button to `/contact`), then a footer row: "© 2026 Indra · Bogor, Indonesia" and Works, About, Contact links. No email address, no Download CV. The form sends through a Vercel function to Resend. Secrets live only in Vercel environment variables.
 
 ### Design and quality
-- **CF-9 New design system, two themes (P0 dark, P1 light).** New palette (default Option B, neutral black with blue accent), Mona Sans Expanded / Satoshi / Inter only, Fibonacci spacing, fluid type, dark and light token sets. Details in `DESIGN.md`. If time runs out, light theme ships in v2.1 without delaying release.
+- **CF-9 New design system, two themes (P0 dark, P1 light).** Owner palette "Ink + Lime" (25 Nov): near-black dark theme with a lime accent, warm off-white light theme (lime text darkens to #4A6600), following the device theme by default. Lime is only for action and highlight. Mona Sans Expanded / Satoshi / Inter only, Fibonacci spacing, fluid type, dark and light token sets. Details in `DESIGN.md`. If time runs out, light theme ships in v2.1 without delaying release.
 - **CF-10 Fully responsive layout (P0).** Desktop, tablet and phone are designed separately, not shrunk from desktop.
-- **CF-11 Motion system (P1).** Four motion types (heading wipe, reveal, media dim-to-bright, read focus) with shared tokens, plus Sticky Stack, Art Wall and Spotlight. Reduced-motion fallbacks everywhere.
+- **CF-11 Motion system (P1).** Four motion types (heading wipe, reveal, media dim-to-bright, read focus) with shared tokens, plus Sticky Stack, Showcase and Spotlight. Reduced-motion fallbacks everywhere.
 - **CF-13 Performance budget (P0).** Treated as a feature because the Lighthouse targets depend on it.
 
 ## 05. User Flow
 **Flow A: Recruiter (60 seconds)**
 1. Opens the link and sees name, role, proof chips and two buttons without scrolling.
-2. Scrolls through the Art Wall and About preview for an overall impression.
+2. Scrolls through the Showcase and About preview for an overall impression.
 3. Reaches Selected Works and opens a project card.
 4. Reads the case-study overview and results, then returns.
-5. Reaches the pre-footer form and sends a message, or opens LinkedIn from the footer.
+5. Opens `/contact` from the footer call-to-action and sends a message, or opens LinkedIn from "Stay connected".
 
 **Flow B: Hiring manager**
 1. Opens `/works`, scans the grid and uses the filter pills (Projects, Case Studies, Explorations).
 2. Opens a case study and follows chapters from the sticky panel (Problem, Role, Final UI, Process, Results).
 3. Opens the next project from the "Next project" card, or opens `/about` for the journey.
-4. Sends a message from the pre-footer form.
+4. Sends a message from `/contact`.
 
 **Flow C: Prospective client**
 1. Lands on a shared project link (`/works/<slug>`).
 2. Checks that the project is a real project (badge).
-3. Uses the "Contact" button in the header to jump to the form and sends an inquiry.
+3. Uses the "Contact" button in the header to open `/contact` and sends an inquiry.
 
 **Contact submission**
-1. Visitor fills Name, Email, Message.
+1. Visitor fills Your name, Email, "I'm interested in" (select) and Your message.
 2. Inline validation runs; button is disabled only while sending.
 3. Request goes to `/api/contact`; the visitor sees sending, then success or an error with retry and a LinkedIn fallback link.
 
@@ -94,7 +94,7 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] `/works/<slug>` opens from a direct link and on refresh without a 404.
 - [ ] Each page has its own `<title>`. Focus and scroll follow browser defaults (every route is a full page load); no script moves focus. Skip-to-content is available.
 - [ ] Browser back and forward work.
-- [ ] The "Contact" button scrolls smoothly to `#contact` on every page.
+- [ ] The header "Contact" button and the hero "Let's Collaborate!" button open `/contact` on every page.
 - [ ] Header and navigation layout is not redesigned (v1 capsule). After about 80 px of scroll the header becomes a compact blurred pill and returns at the top; only `transform` and `opacity` animate; reduced motion changes it without animation.
 
 **CF-2 Hero**
@@ -103,7 +103,7 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] Spotlight runs only for `pointer: fine` and not for reduced motion; on touch the hero is static and complete.
 - [ ] Spotlight uses one gradient and one `requestAnimationFrame` loop; extra JS ≤ 5 KB.
 
-**CF-3 Art Wall**
+**CF-3 Showcase**
 - [ ] Exactly 9 images in 3 columns of 3, full width with tight gaps; each column has its own scroll speed.
 - [ ] Only `transform` is animated.
 - [ ] Images ≤ 40 KB each, lazy loaded, size reserved (no layout shift).
@@ -134,16 +134,17 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] A "Next project" card closes the page.
 
 **CF-7 About and Journey**
-- [ ] Timeline has 5 entries on the landing page and the full list on About, from one data file; the progress line and node colors follow scroll and are static with reduced motion.
+- [ ] Journey rows: 5 entries on the landing page and the full list on About, from one data file; hover and focus show the surface, lime role and arrow; the lime line fills on scroll and is static with reduced motion.
 - [ ] Names, roles and years match the owner's CV and v1 data. Entries (from v1): Kemenag Kab. Bantul, IT Intern (UI Design), Feb–Apr 2025; Infinite Learning, UI/UX Design Mentee (Independent Study Program), Feb–Jun 2024; UNY Research Innovation & Industry Expo, Web & IT Team Member, Sep–Nov 2023; UNY, RKSIU, IT Team Member and UI/UX Designer, Feb–Dec 2023; Universitas Negeri Yogyakarta, Student (Informatics Engineering Education), Aug 2021–Dec 2025. Further entries (for example Senopati Skin Center, the second independent study) are added only when the owner confirms them.
 - [ ] About shows the "My Work Process" section (4 numbered cards, copy from the owner's v1) between the story and the full Journey; wording matches v1 and is read from `site.js`.
 - [ ] A missing logo is replaced with initials; no broken-image icons.
 
 **CF-8 Contact and footer**
-- [ ] Only Name, Email, Message fields; inline validation (email format, non-empty message).
+- [ ] Fields: Your name, Email, "I'm interested in" (select, default "UI/UX Design", allow-listed values), Your message; inline validation (email format, message 10–2000 characters); labels above every field.
 - [ ] Sends to `/api/contact` with sending, success and error states; error offers retry and a LinkedIn link.
 - [ ] Honeypot field and rate limit are active; server validates again.
-- [ ] Footer shows only location, Dribbble, LinkedIn, Instagram. No email, no CV link.
+- [ ] Footer row shows "© 2026 Indra · Bogor, Indonesia" plus Works, About, Contact. The footer call-to-action is hidden on `/contact`. "Stay connected" on `/contact` lists Dribbble, LinkedIn, Instagram (Behance only with a real URL). No email, no CV link.
+- [ ] Lime appears only on: one primary button per screen, one highlight phrase per headline, timeline line, focus rings, and the "Stay connected" card. No lime text on the light theme except #4A6600.
 - [ ] No secret, email address or API key in the repository, HTML or client scripts.
 - [ ] One real test message is received in the owner's inbox before release.
 
@@ -246,7 +247,7 @@ Guard rules:
 |---|---|
 | 19 Nov (deadline) | PRD, AGENTS, DESIGN, ARCHITECTURE done |
 | 19–21 Nov | Build with Antigravity, P0 first (setup, tokens, landing, Works, case study, form) |
-| 21–22 Nov | P1 (effects, Art Wall, motion, light theme) and cross-device tests |
+| 21–22 Nov | P1 (effects, Showcase, motion, light theme) and cross-device tests |
 | 22–23 Nov | Release. If time runs out, P1 effects are dropped first, never content or the form |
 
 ## 12. Risks
