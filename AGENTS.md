@@ -28,12 +28,12 @@ Not allowed: Laravel/PHP, Blade, hash-based routing, Docker, GSAP, Framer Motion
 - All content (projects, experience, site info) lives in `src/data/`, never hard-coded inside components.
 - Use Tailwind utility classes first. Custom CSS is allowed only in `src/styles/global.css` for: `@theme` tokens, `@font-face`, the SVG grain texture, keyframes, and the theme variable sets. No other custom CSS.
 - Never write literal color, spacing, radius or shadow values in components. Use tokens from `DESIGN.md`.
-- Only these three font families: Mona Sans Expanded, Satoshi, Inter. Fonts are self-hosted `woff2` in `public/fonts/` and loaded with `@font-face` and `font-display: swap`.
+- Only these two font families: Bricolage Grotesque (display) and Instrument Sans (body, UI). Fonts are self-hosted `woff2` in `public/fonts/` and loaded with `@font-face` and `font-display: swap`.
 - Animate only `transform`, `opacity`, `clip-path`. Never animate `width`, `height`, `top`, `left`, `margin`.
 - Every image has `alt` (empty `alt=""` only for decorative), explicit `width`/`height` or `aspect-ratio`, and a fallback if it fails to load. No broken-image icons, no logos that can 404 (use initials as fallback).
 - Utilize Astro's native `<Image />` component from `astro:assets` for automatic AVIF/WebP optimization and responsive rendering, rather than standard HTML `<img>` tags. Source images live in `src/assets/images/` (not `public/`) so Astro can process them. For the hero image, override the default with `loading="eager"` and `fetchpriority="high"`.
 - Never use `.innerHTML` or Astro `set:html`. Use `.textContent` / `.innerText` or DOM creation methods.
-- Never use `<script is:inline>`. Use the standard `<script>` tag so Astro/Vite bundles and minifies it. The single approved exception is the tiny theme-initialisation script described in ARCHITECTURE.md, once, in `<head>`.
+- Never use `<script is:inline>`. Use the standard `<script>` tag so Astro/Vite bundles and minifies it. There is no exception.
 - Keep one lockfile. Do not edit `package-lock.json` by hand.
 
 ## 04. Project Structure
@@ -47,15 +47,15 @@ Not allowed: Laravel/PHP, Blade, hash-based routing, Docker, GSAP, Framer Motion
 ├─ src/
 │  ├─ assets/images/        # source images, processed by astro:assets <Image />
 │  ├─ pages/                # index, works/index, works/[slug], about, 404
-│  ├─ layouts/              # BaseLayout (head, theme init, header, footer CTA, footer)
+│  ├─ layouts/              # BaseLayout (head, lang + hreflang, header, footer CTA, footer)
 │  ├─ components/
 │  │  ├─ layout/            # Header, Footer (CTA + row), ContactForm
 │  │  ├─ sections/          # Hero, ArtWall, AboutPreview, SelectedWorks, Journey
-│  │  └─ ui/                # Button, Card, Tag, ThemeToggle, ChapterNav
+│  │  └─ ui/                # Button, Card, Tag, LanguageSwitch, MobileMenu
 │  ├─ data/                 # projects.js, experience.js, site.js
-│  ├─ scripts/              # scroll-loop.js, spotlight.js, sticky-stack.js, parallax-wall.js,
-│  │                        # chapter-tracker.js, reveal.js,
-│  │                        # theme.js, contact-form.js
+│  ├─ scripts/              # scroll-loop.js, hero-cursors.js, sticky-stack.js, parallax-wall.js,
+│  │                        # mobile-menu.js, reveal.js,
+│  │                        # contact-form.js
 │  └─ styles/global.css     # tokens, font-face, grain, keyframes, theme sets
 ├─ scripts/                 # check-data.mjs (build-time content check)
 ├─ .github/workflows/ci.yml # install, lint, check:data, build on every push
@@ -69,17 +69,17 @@ Do not create files outside this structure without asking. Standard tooling file
 
 ## 05. Animation, Performance & Theme Rules
 - Scroll-bound mechanics (Sticky Stack, Showcase wall) share one `requestAnimationFrame` loop and read layout once per frame.
-- Use `IntersectionObserver` for the case-study chapter tracker, reveal effects and lazy behaviour.
+- Use `IntersectionObserver` for reveal effects and lazy behaviour.
 - `loading="lazy"` on every image except the hero image, which uses `fetchpriority="high"`.
 - Respect `prefers-reduced-motion`: no parallax, no sticky stack scaling, opacity-only reveals. Content must always remain visible if JS or the observer fails (2.5 s failsafe).
-- Cursor spotlight (hero) runs only for `pointer: fine` and not for reduced motion. Hero is complete and readable without it.
-- Motion tokens: easing `cubic-bezier(.22,1,.36,1)`, durations 500/800/1000 ms, stagger 80 ms, reveal distance 24 px (16 px phone). Effects play once per visit. Not used on header, footer or form fields.
+- Floating hero cursors run only for `pointer: fine`, width ≥ 900 px and not reduced motion. Hero is complete and readable without them. No smooth-scroll library (no Lenis), no GSAP, no Framer Motion.
+- Motion tokens: easing `cubic-bezier(.22,1,.36,1)`, durations 500/800/1000 ms, stagger 80 ms, reveal distance 24 px (16 px phone). Effects play once per visit. Not used on header or form fields; the footer has only the motion listed in DESIGN.md.
 - Budgets (build fails review if exceeded): initial JS ≤ 100 KB gzip, CSS ≤ 30 KB gzip, hero image ≤ 150 KB, first screen ≤ 500 KB, Showcase thumbnails ≤ 40 KB each.
 - Images: rendered through `<Image />`, which outputs AVIF/WebP with `srcset`. Preload only two font files.
 
 ### Themes (Dark and Light)
-- One token set with two value sets (dark, light), applied by a `data-theme` attribute on `<html>`. Dark is the primary theme and is built and tested first. Light follows.
-- Default follows the visitor's system preference; the toggle stores the choice in `localStorage` (wrapped in try/catch).
+- One token set with two value sets: dark on `:root`, light inside `@media (prefers-color-scheme: light)`. No `data-theme` attribute. Dark is the primary theme and is built and tested first. Light follows.
+- The theme follows the visitor's system preference only. There is no theme toggle and no theme script. The header switch is the language switch (EN | ID); see ARCHITECTURE.md "Language (i18n)".
 - Both themes must pass text contrast 4.5:1 and Lighthouse Accessibility ≥ 95.
 - Never write theme-specific literals inside components.
 
@@ -112,12 +112,12 @@ For every task:
 7. Stop and wait for feedback. Do not start the next task.
 
 Task order:
-1. Setup: Astro, Tailwind v4, tokens, fonts, BaseLayout, theme init, CI.
+1. Setup: Astro, Tailwind v4, tokens, fonts, BaseLayout, CI.
 2. Header, Footer (CTA + row), `/contact` page (UI only).
 3. Landing: Hero, About preview, Selected Works (Sticky Stack, 4 projects), Journey. Wait for feedback.
-4. Showcase wall (scroll-linked) and Hero spotlight.
+4. Hero curtain, floating cursors and Showcase wall (scroll-linked).
 5. Works index (one grid with filter pills: All, Projects, Case Studies, Explorations).
-6. Case Study template (sticky split-screen, chapter tracker) and project data.
+6. Case Study template (owner's detail template) and project data.
 7. About page.
 8. Contact function `api/contact.js` and form wiring; real test send.
 9. Motion system pass, light theme pass, SEO/OG, 404.
@@ -126,7 +126,7 @@ Task order:
 ## 09. Restrictions
 - Do not introduce new dependencies or libraries without permission.
 - Do not generate massive code blocks at once; execute step by step.
-- Do not change locked decisions: site name INDRA., the three fonts, copy tone, project names, header/navigation design once approved, persona priority.
+- Do not change locked decisions: site name INDRA., the two fonts, copy tone, project names, header/navigation design once approved, persona priority.
 - Do not change a layout that has been approved. Fix only what is wrong, and say what you changed.
 - Do not add features outside the PRD Core Features (Section 04); propose them instead.
 - Do not invent content, numbers, results, logos, testimonials or links. Missing data stays hidden or is requested; no "TBD" or lorem ipsum may reach production.

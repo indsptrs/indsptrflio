@@ -27,8 +27,8 @@ No Docker. CI on Ubuntu replaces "works on my machine" checks.
 **Page view**
 1. Browser requests a path (for example `/works/kris`).
 2. Vercel serves pre-built HTML, CSS, JS, images and fonts from its CDN.
-3. A tiny theme script in `<head>` sets `data-theme` before first paint.
-4. Page modules initialise (`reveal`, `sticky-stack`, `chapter-tracker`, and so on) only if their markup exists on the page.
+3. The theme is pure CSS (`prefers-color-scheme`); there is no theme script.
+4. Page modules initialise (`reveal`, `sticky-stack`, `mobile-menu`, and so on) only if their markup exists on the page.
 
 **Contact form**
 1. Visitor fills Name, Email, Message and presses "Send Inquiry".
@@ -49,11 +49,11 @@ All content lives in `src/data/`. Components read data; they never contain copy.
 - `year`, `role`, `duration`, `platform`, `tools` (array), `liveUrl` (optional)
 - `summary` (one sentence) and `result` (one line, factual)
 - `cover` (imported image), `og` (path in `public/og/`)
-- `chapters` (array): `{ id, title, paragraphs[], images[] }`. Chapters: `overview`, `problem`, `role-stack`, `final-ui`, `process`, `results`. A chapter with no paragraphs and no images is not rendered and not listed in the chapter panel.
+- Case-study fields (all optional except `slug`, `name`, `type`): `summary`, `year`, `timeline`, `services[]`, `liveUrl`, `hero` (image + alt), `brand` (`{ logo, colors[{name, hex}], fonts[] }`), `challenge` (`{ headline, text }`), `solution` (`{ headline, text }`), `resultImage`, `results` (`{ headline, text, metrics[{ value, label }] }`, at most 3, real numbers only). A block with no data is not rendered. `check:data` fails on empty strings and on more than 3 metrics.
 
 **`experience.js`** (array): `{ organization, role, period, url? }` (`summary` optional, unused by the row list). `url` only when the owner provides a real link; no url means a plain row. Single source for the Landing Journey (4–5 entries) and the About page. Must match the owner's CV. KKN is not included.
 
-**`site.js`**: `process` (array of `{ title, text }`, 4 steps for About), name, role line, location ("Bogor, Indonesia"), social links (Dribbble, LinkedIn, Instagram; Behance only if the owner provides a URL), `contactInterests` (the select options), availability text. No email, no phone, no address.
+**`site.js`**: `process` (array of `{ title, text }`, 4 steps for About), name, role line, location ("Bogor, Indonesia"), social links (Dribbble, LinkedIn, Instagram; Behance only if the owner provides a URL), `contactInterests` (the select options). No email, no phone, no address.
 
 **Build-time data check** (`scripts/check-data.mjs`, run with `npm run check:data`): prints warnings during development and fails the build when run with `--strict`, which the release build and the production CI job use. It fails if a rendered string contains "TBD", "lorem", "placeholder" or "TODO"; if a project is missing `cover`, `summary`, `result`, `type` or `categories`, or has more than 3 categories; if a slug repeats; or if `featured` projects are not exactly 4.
 
@@ -66,9 +66,10 @@ All content lives in `src/data/`. Components read data; they never contain copy.
 | `/about` | `src/pages/about.astro` | Story, My Work Process, full Journey |
 | `/contact` | `src/pages/contact.astro` | Heading, form, "Stay connected" card. Footer CTA hidden here |
 | `/404` | `src/pages/404.astro` | Styled not-found page |
+| `/id`, `/id/works`, `/id/works/<slug>`, `/id/about`, `/id/contact` | `src/pages/id/*` | Same views with `lang="id"` (see Language) |
 | `/api/contact` | `api/contact.js` | POST only |
 
-- Hash is used only for in-page anchors such as chapter ids (`#problem`). There is no `#contact` anchor; contact is the `/contact` route.
+- Hash is used only for in-page anchors (none are required). There is no `#contact` anchor; contact is the `/contact` route.
 - Trailing slash policy: `trailingSlash: 'never'`, set once in `astro.config.mjs`.
 - Every route is a full page load (no client-side router, no view transitions). Focus and scroll follow browser defaults, including back/forward restoration. Do not add scripts that move focus. The skip-to-content link covers keyboard users. If a client-side router is ever added, revisit this rule.
 - Each page sets its own `<title>` through `BaseLayout.astro`.
@@ -81,12 +82,11 @@ Location: `src/scripts/`. Each module exports an `init()` and returns early when
 | Module | Purpose | Guard |
 |---|---|---|
 | `scroll-loop.js` | One shared `requestAnimationFrame` scheduler; modules register a callback | stops when tab hidden or no listeners |
-| `spotlight.js` | Hero pointer glow | `pointer: fine` and not reduced motion |
-| `parallax-wall.js` | Showcase wall zoom-out scale and column Y offsets from one scroll progress, `transform` only | not reduced motion; weaker on phone |
+| `hero-cursors.js` | Four floating labelled cursors in the hero (timer-driven `transform`) | `pointer: fine`, width ≥ 900 px, not reduced motion, paused when hero is off screen |
+| `parallax-wall.js` | Showcase wall: scale 1.35 to 1 and column Y offsets (middle -55, outer +89 to 0) from one scroll progress, `transform` only | not reduced motion; static below 768 px |
 | `sticky-stack.js` | Scale and overlay on covered cards | width above 720 px, not reduced motion |
 | `reveal.js` | IntersectionObserver reveal, wipe, media dim, read focus | 2.5 s failsafe shows everything |
-| `chapter-tracker.js` | IntersectionObserver for active chapter, smooth scroll on click | none |
-| `theme.js` | Toggle, save choice, update `aria-pressed` | `localStorage` in try/catch |
+| `mobile-menu.js` | Hamburger menu: open/close, focus trap, Esc, `inert` on the page, closes at 768 px and up | no JS: the header links render inline in a simple wrapped row |
 | `contact-form.js` | Validation, `fetch`, status states | none |
 
 Rules:
@@ -107,7 +107,7 @@ Server steps, in order:
 2. Check the `Origin` header against an allow-list (403 otherwise). The list is every entry of `ALLOWED_ORIGINS` (comma-separated, for example the production domain) plus `https://${process.env.VERCEL_URL}`, which Vercel sets for each deployment, so Preview URLs pass. Never allow a wildcard such as `*.vercel.app`. The check is a basic guard against other sites posting to the endpoint, not strong protection, because non-browser clients can send any header; the honeypot and rate limit remain necessary.
 3. Parse JSON with a body size limit (about 10 KB).
 4. If `website` is not empty, return `{ ok: true }` without sending (silent drop).
-5. Validate: name 1–100 characters; email valid format, ≤ 200; `interest` must be one of the allow-list values (`UI/UX Design`, `Web Design`, `Other`; the list is a constant shared in one place, and an unknown value is `invalid_input`); message 10–2000 characters. Trim all.
+5. Validate: name 1–100 characters; email valid format, ≤ 200; `interest` must be one of the allow-list values (`UI/UX Design`, `Web Design`, `Mobile App`, `Something else`; the list is a constant shared in one place, and an unknown value is `invalid_input`); message 10–2000 characters. Trim all.
 6. Rate limit by IP: 5 requests per 10 minutes. This is an in-memory best effort (serverless instances do not share memory). If spam appears, move to a shared store later.
 7. Call Resend `POST https://api.resend.com/emails` with `Authorization: Bearer ${RESEND_API_KEY}`:
    - `from`: `CONTACT_FROM_EMAIL` (default `onboarding@resend.dev`)
@@ -121,21 +121,18 @@ Logging: log only status codes and error codes. Never log the key, the destinati
 
 Without a verified domain, Resend only delivers to the email address of the Resend account. That is enough for this site because mail goes to the owner's own inbox.
 
-### Theme Initialisation
-A single inline script in `<head>` of `BaseLayout.astro` sets the theme before first paint, which prevents a flash of the wrong theme. It reads only `localStorage` and the system preference. It processes no user input and touches no secrets.
-```html
-<script is:inline>
-  (function () {
-    var theme = null;
-    try { theme = localStorage.getItem('theme'); } catch (e) {}
-    if (theme !== 'light' && theme !== 'dark') {
-      theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    }
-    document.documentElement.setAttribute('data-theme', theme);
-  })();
-</script>
-```
-This is the only `is:inline` script allowed. The owner approved this exception (PRD Section 09, LOCKED).
+### Theme
+Pure CSS. Dark tokens on `:root`, light tokens inside `@media (prefers-color-scheme: light)`. No JavaScript, no `data-theme`, no `localStorage`. There is no `is:inline` script anywhere in the project (owner decision 26 Nov).
+
+### Language (i18n)
+Owner decision 26 Nov evening: English (default) and Indonesian.
+- `astro.config.mjs`: `i18n: { defaultLocale: 'en', locales: ['en', 'id'], routing: { prefixDefaultLocale: false } }`. English paths stay as they are; Indonesian paths are `/id`, `/id/works`, `/id/works/<slug>`, `/id/about`, `/id/contact`, plus `/id/404` is not needed (one 404).
+- Page bodies live once, in `src/views/*.astro` (Home, Works, WorkDetail, About, Contact) and take a `lang` prop. `src/pages/*` (English) and `src/pages/id/*` (Indonesian) are thin wrappers that pass `lang`. Do not copy markup between languages.
+- UI strings: `src/i18n/ui.js` exports `{ en: {...}, id: {...} }` and a helper `t(lang, key)`; a missing `id` key falls back to `en`. Content text fields in `src/data/*` may be a plain string (same in both languages) or `{ en, id }`; helper `pick(value, lang)` returns `value[lang] ?? value.en ?? value`.
+- `BaseLayout.astro` sets `<html lang>`, canonical, and `<link rel="alternate" hreflang="en|id|x-default">` for the same page; `@astrojs/sitemap` is configured with the i18n option.
+- Language switch (header and mobile menu): a link pair, `<a href>` to the equivalent URL in the other language (a helper `altPath(pathname, lang)` strips or adds `/id`). `aria-current="true"` on the active option. No redirect by browser language, no cookie, no script.
+- Contact form: field values (`interest` etc.) stay English codes; only labels and messages change. `contact-form.js` reads its messages from `data-*` attributes rendered per language. The function returns codes, never text.
+- `scripts/check-data.mjs` prints a warning for every `{ en }` field that has no `id`; with `--strict` it still passes (Indonesian content may arrive later) but lists the count.
 
 ## 07. Build, CI and Deploy
 `package.json` scripts: `dev`, `build`, `preview`, `lint`, `check:data`.
@@ -160,7 +157,7 @@ Repository hygiene:
 
 ## 08. Security
 **Frontend rules (owner's rules, mandatory)**
-1. No `<script is:inline>`. All client scripts use the standard `<script>` tag. One approved exception: the theme script in Section 06 (Theme Initialisation).
+1. No `<script is:inline>`. All client scripts use the standard `<script>` tag. No exception.
 2. No `.innerHTML` and no `set:html`. Use `.textContent` / `.innerText` for any dynamic or user-provided data.
 3. Secrets are processed only in the server function `api/contact.js`. Not in client scripts. Not in Astro frontmatter either: this is a static build, so frontmatter output is written into the HTML.
 
