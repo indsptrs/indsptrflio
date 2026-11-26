@@ -15,12 +15,17 @@ export const site = {
     { label: 'Instagram', url: 'https://www.instagram.com/visualbyinds/' },
   ],
   hero: {
-    greeting: { prefix: "Hi! I'm ", name: 'Indra', suffix: ', UI/UX Designer' },
+    greeting: { initials: 'IN', prefix: "Hi! I'm ", name: 'Indra', suffix: ', UI/UX Designer' },
     headlineLines: ['Designing with purpose,', 'crafting clear experiences', 'and usable interfaces'],
     headlineAccent: '.',
     primaryCta: { label: 'Explore Works', href: '#selected-works' },
     secondaryCta: { label: "Let's Collaborate!", href: '/contact' },
-    locationLine: 'Based in Bogor — collaborating worldwide',
+    cursors: [
+      { label: 'Indra', tone: 'accent' },
+      { label: 'Wireframe', tone: 'light' },
+      { label: 'User flow', tone: 'light' },
+      { label: 'Prototype', tone: 'accent' },
+    ],
   },
   // Paragraph and skill list are the v1 About copy (v1 screenshot and DESIGN.md). Not rewritten.
   aboutPreview: {

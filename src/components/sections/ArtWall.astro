@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 
-// Always 9 tiles. Slot N uses src/assets/images/wall/wall-0N.(jpg|jpeg|png|webp) when it exists, otherwise a dummy tile.
+// Always 9 tiles. Slot N uses src/assets/images/wall/wall-0N.(jpg|jpeg,png,webp) when it exists, otherwise a dummy tile.
 const modules = import.meta.glob('../../assets/images/wall/*.{jpg,jpeg,png,webp}', { eager: true });
 const imageBySlot = {};
 Object.entries(modules).forEach(([path, module]) => {
@@ -9,42 +9,57 @@ Object.entries(modules).forEach(([path, module]) => {
   if (match) imageBySlot[Number(match[1])] = module.default;
 });
 
-// Uniform rectangles per column (middle 16:10, outer 8:9) so each row forms an even band.
-// Offset token drives scroll-linked alignment (see parallax-wall.js).
+// Desktop/tablet (>= 768px): 3 columns (1fr 1.8fr 1fr), middle 16:10, outer 8:9, offsets -55/+89.
+// Phone (< 768px): single vertical column of 3 photos (slots 01, 04, 07), each 16:10, static.
 const columns = [
-  { offset: 'var(--wall-offset-side)', ratio: 'aspect-wall-side' },
-  { offset: 'var(--wall-offset-mid)', ratio: 'aspect-card' },
-  { offset: 'var(--wall-offset-side)', ratio: 'aspect-wall-side' },
+  { offset: 'var(--wall-offset-side)', desktopRatio: 'md:aspect-wall-side' },
+  { offset: 'var(--wall-offset-mid)', desktopRatio: 'md:aspect-card' },
+  { offset: 'var(--wall-offset-side)', desktopRatio: 'md:aspect-wall-side' },
 ].map((column, columnIndex) => ({
   ...column,
   tiles: Array.from({ length: 3 }, (_, rowIndex) => {
     const slot = columnIndex * 3 + rowIndex;
-    return { ratio: column.ratio, src: imageBySlot[slot + 1], angle: `${120 + ((slot * 23) % 60)}deg` };
+    return {
+      desktopRatio: column.desktopRatio,
+      mobileHidden: rowIndex > 0,
+      src: imageBySlot[slot + 1],
+      angle: `${120 + ((slot * 17) % 60)}deg`,
+    };
   }),
 }));
 ---
 
-<section data-showcase aria-hidden="true" class="overflow-hidden px-3">
+<section data-showcase aria-hidden="true" class="pointer-events-none relative overflow-hidden py-3 select-none">
   <div
     data-art-wall
-    class="grid w-full origin-center grid-cols-(--columns-wall) gap-3 will-change-transform [transform:scale(calc(1_+_(var(--wall-scale-start)_-_1)_*_(1_-_var(--wall-p,1))))]"
+    class="grid w-full origin-center grid-cols-1 gap-3 px-3 md:grid-cols-(--columns-wall) md:will-change-transform md:[transform:scale(calc(1_+_(var(--wall-scale-start)_-_1)_*_(1_-_var(--wall-p,1))))]"
   >
     {
       columns.map((column) => (
         <div
           style={`--col-offset:${column.offset}`}
-          class="flex flex-col gap-3 will-change-transform [transform:translate3d(0,calc(var(--col-offset)_*_(1_-_var(--wall-p,1))),0)]"
+          class="flex flex-col gap-3 md:will-change-transform md:[transform:translate3d(0,calc(var(--col-offset)_*_(1_-_var(--wall-p,1))),0)]"
         >
           {column.tiles.map((tile) =>
             tile.src ? (
-              <div class={`overflow-hidden rounded-card bg-surface ${tile.ratio}`}>
-                <Image src={tile.src} alt="" widths={[480, 960, 1600]} sizes="40vw" class="size-full object-cover" />
+              <div
+                class:list={[
+                  'aspect-card overflow-hidden rounded-card border border-line bg-surface',
+                  tile.desktopRatio,
+                  tile.mobileHidden && 'hidden md:block',
+                ]}
+              >
+                <Image src={tile.src} alt="" widths={[480, 960, 1600]} sizes="(min-width: 768px) 40vw, 100vw" class="size-full object-cover" />
               </div>
             ) : (
               <div
                 aria-hidden="true"
                 style={`--tile-angle:${tile.angle}`}
-                class={`rounded-card bg-[linear-gradient(var(--tile-angle),var(--surface),color-mix(in_srgb,var(--surface),var(--fg)_6%))] ${tile.ratio}`}
+                class:list={[
+                  'aspect-card rounded-card border border-line bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))]',
+                  tile.desktopRatio,
+                  tile.mobileHidden && 'hidden md:block',
+                ]}
               />
             ),
           )}

@@ -107,6 +107,7 @@
   --radius-field: 12px;
   --radius-media: 24px;
   --radius-panel: 28px;
+  --radius-portrait: 32px;
   --radius-pill: 9999px;
   --header-height: 89px;
   --pill-max: 700px;
@@ -114,9 +115,9 @@
   --menu-top: 110px;
   --stack-strip: 64px;
   --stack-top: 80px;
-  --spotlight-size: 640px;
   --columns-split: 38.2fr 61.8fr;
   --columns-about: 61.8fr 38.2fr;
+  --columns-about-preview: minmax(0, 420px) 1fr;
   --columns-journey: 200px 1fr minmax(0, 260px) 44px;
   --columns-wall: 1fr 1.8fr 1fr;
   --wall-scale-start: 1.35;
@@ -175,13 +176,15 @@
   --radius-field: var(--radius-field);
   --radius-media: var(--radius-media);
   --radius-panel: var(--radius-panel);
+  --radius-portrait: var(--radius-portrait);
   --radius-pill: var(--radius-pill);
 
   /* Shadows */
   --shadow-footer-panel: 0 -24px 48px -28px rgba(0, 0, 0, 0.7);
+  --drop-shadow-cursor: 0 4px 8px rgba(0, 0, 0, 0.35);
 
   /* Motion, blur and image ratio tokens */
-  --ease-motion: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-motion: cubic-bezier(0.16, 1, 0.3, 1);
   --blur-pill: 14px;
   --leading-hero: 1.05;
   --tracking-hero: -0.03em;
@@ -191,17 +194,21 @@
   --aspect-tall: 4 / 5;
   --aspect-portrait: 3 / 4;
 
-  /* Container tokens */
+  /* Container & Hero tokens */
   --container-content: calc(1280px + 2 * var(--gx));
   --container-inner: 1280px;
+  --container-hero: 1120px;
+  --container-portrait-sm: 340px;
+  --spacing-hero-h: calc(100svh - 70px);
+  --spacing-hero-min: 600px;
 
-  /* Fluid Typography Scale (DESIGN.md Section 03) */
+  /* Fluid Typography Scale (DESIGN.md Section 03 + reference) */
   --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.333rem);
   --text-xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
-  --text-2xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  --text-2xl: clamp(2.125rem, 5vw, 3.5rem);
   --text-3xl: clamp(2.75rem, 7vw, 5.25rem);
   --text-hero: clamp(2rem, 6.2vw, 5.25rem);
 }
@@ -251,11 +258,24 @@ body::before {
   outline-offset: 2px;
 }
 
-/* Dotted grid helper used by Hero and Footer stage */
+/* Dotted grid helpers used by Hero and Footer stage */
 .dot-grid {
   background: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 28px 28px;
   -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 10%, transparent 75%);
   mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 10%, transparent 75%);
+}
+
+.hero-bg {
+  background:
+    radial-gradient(60% 55% at 6% 0%, var(--glow), transparent 62%),
+    radial-gradient(45% 40% at 100% 100%, var(--glow-soft), transparent 65%),
+    var(--ink);
+}
+
+.hero-dot-grid {
+  background: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 15%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 15%, transparent 75%);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -277,12 +297,128 @@ body::before {
   to { opacity: 1; }
 }
 
+@keyframes hero-word-up {
+  to { transform: none; }
+}
+
+@keyframes hero-dot-pop {
+  from { transform: scale(0); }
+}
+
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes media-unwrap {
+  from { clip-path: inset(7% 7% round 44px); transform: scale(0.93); }
+  to { clip-path: inset(0 round 32px); transform: none; }
+}
+
 @keyframes footer-grow {
   from { transform: scale(0.86); opacity: 0.2; }
   to { transform: none; opacity: 1; }
 }
 
+/* Hero per-word mask & stagger */
+.hero-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.02em 0.12em;
+}
+
+.hero-word-inner {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: hero-word-up 0.95s var(--ease-motion) forwards;
+}
+
+.hero-word:nth-child(1) .hero-word-inner { animation-delay: 150ms; }
+.hero-word:nth-child(2) .hero-word-inner { animation-delay: 220ms; }
+.hero-word:nth-child(3) .hero-word-inner { animation-delay: 290ms; }
+.hero-word:nth-child(4) .hero-word-inner { animation-delay: 360ms; }
+.hero-word:nth-child(5) .hero-word-inner { animation-delay: 430ms; }
+.hero-word:nth-child(6) .hero-word-inner { animation-delay: 500ms; }
+.hero-word:nth-child(7) .hero-word-inner { animation-delay: 570ms; }
+.hero-word:nth-child(8) .hero-word-inner { animation-delay: 640ms; }
+.hero-word:nth-child(9) .hero-word-inner { animation-delay: 710ms; }
+.hero-word:nth-child(10) .hero-word-inner { animation-delay: 780ms; }
+.hero-word:nth-child(11) .hero-word-inner { animation-delay: 850ms; }
+.hero-word:nth-child(12) .hero-word-inner { animation-delay: 920ms; }
+.hero-word:nth-child(13) .hero-word-inner { animation-delay: 990ms; }
+.hero-word:nth-child(14) .hero-word-inner { animation-delay: 1060ms; }
+
+.hero-dot {
+  display: inline-block;
+  width: 0.15em;
+  height: 0.15em;
+  margin-left: 0.1em;
+  border-radius: 9999px;
+  background: var(--accent);
+  animation: hero-dot-pop 0.8s 1s var(--ease-motion) both;
+}
+
+.hero-fade {
+  opacity: 0;
+  animation: hero-fade-up 0.9s var(--ease-motion) forwards;
+  animation-delay: 600ms;
+}
+
+.hero-fade-late {
+  opacity: 0;
+  animation: hero-fade-up 0.9s var(--ease-motion) forwards;
+  animation-delay: 780ms;
+}
+
+/* Hero floating cursors (desktop fine pointer only) */
+.hero-cursor {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  transform: translate3d(var(--cx, 0px), var(--cy, 0px), 0);
+  transition: transform 4.5s cubic-bezier(0.45, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.hero-cursor-1 { left: 9%; top: 30%; }
+.hero-cursor-2 { right: 8%; top: 24%; }
+.hero-cursor-3 { left: 12%; bottom: 22%; }
+.hero-cursor-4 { right: 10%; bottom: 27%; }
+
+@media (max-width: 899px), (pointer: coarse) {
+  .hero-cursor {
+    display: none;
+  }
+}
+
+/* About "More About Me" pill button: clip-path lime wipe from arrow circle (never animates width) */
+.about-pill-btn::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: var(--accent);
+  clip-path: inset(0 0 0 calc(100% - 38px) round 9999px);
+  opacity: 0;
+  transition: clip-path 0.6s var(--ease-motion), opacity 0.2s;
+}
+
+.about-pill-btn:hover::before,
+.about-pill-btn:focus-visible::before {
+  clip-path: inset(0 0 0 0 round 9999px);
+  opacity: 1;
+}
+
 @supports (animation-timeline: view()) {
+  .portrait-unwrap {
+    animation: media-unwrap linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
+  }
+
   .footer-stage-heading {
     animation: footer-grow linear both;
     animation-timeline: view();
@@ -291,7 +427,22 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-word-inner,
+  .hero-dot,
+  .hero-fade,
+  .hero-fade-late,
+  .portrait-unwrap,
   .footer-stage-heading {
     animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-cursor {
+    display: none;
+  }
+
+  .about-pill-btn::before {
+    transition: none;
   }
 }
