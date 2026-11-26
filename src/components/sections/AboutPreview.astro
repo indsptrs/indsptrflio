@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import Eyebrow from '../ui/Eyebrow.astro';
+import { site } from '../../data/site.js';
+
+const copy = site.aboutPreview;
+const portraitModules = import.meta.glob('../../assets/images/about/portrait.{jpg,jpeg,png,webp}', { eager: true });
+const portrait = Object.values(portraitModules)[0]?.default;
+const portraitInitials = site.name.slice(0, 2);
+const stats = copy.stats.filter((stat) => stat.value !== null && stat.value !== '');
+---
+
+<section aria-labelledby="about-preview-heading" class="mx-auto max-w-content px-gutter pt-7 xl:pt-8">
+  <div class="grid items-center gap-5 lg:grid-cols-(--columns-split) lg:gap-6">
+    <div class="relative grid aspect-tall place-items-center overflow-hidden rounded-media border border-line bg-surface">
+      {
+        portrait ? (
+          <Image src={portrait} alt={copy.portraitAlt} widths={[480, 960]} sizes="(min-width: 1024px) 40vw, 100vw" class="absolute inset-0 size-full object-cover" />
+        ) : (
+          <span aria-hidden="true" class="font-heading text-3xl font-bold text-muted">{portraitInitials}</span>
+        )
+      }
+    </div>
+
+    <div>
+      <Eyebrow>{copy.eyebrow}</Eyebrow>
+      <h2 id="about-preview-heading" class="mt-3 font-heading text-2xl font-bold text-balance">
+        {copy.headingLead}<span class="text-accent-text">{copy.headingAccent}</span>{copy.headingTail}
+      </h2>
+      <p class="mt-4 max-w-2xl text-lg text-muted">{copy.body}</p>
+
+      <a
+        href={copy.href}
+        class="mt-5 inline-flex min-h-11 items-center gap-3 rounded-pill border border-line-strong py-1 pr-1 pl-4 font-heading text-sm font-bold text-fg hover:bg-surface-2 motion-safe:transition-[transform,background-color] motion-safe:duration-500 motion-safe:ease-motion hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+      >
+        {copy.linkLabel}
+        <span class="grid size-9 place-items-center rounded-pill bg-fg text-ink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </span>
+      </a>
+
+      <ul class="mt-5 flex flex-wrap gap-2">
+        {copy.skills.map((skill) => <li class="rounded-pill border border-line px-3 py-1 text-xs text-muted">{skill}</li>)}
+      </ul>
+
+      {
+        stats.length > 0 && (
+          <dl class="mt-5 flex flex-wrap items-center gap-4 border-t border-line pt-5">
+            {stats.map((stat, index) => (
+              <>
+                {index > 0 && <span aria-hidden="true" class="size-1 rounded-pill bg-muted" />}
+                <div>
+                  <dt class="text-sm text-muted">{stat.label}</dt>
+                  <dd class="font-heading text-xl font-bold text-fg">{stat.value}</dd>
+                </div>
+              </>
+            ))}
+          </dl>
+        )
+      }
+    </div>
+  </div>
+</section>

@@ -1,148 +1,220 @@
 @import "tailwindcss";
 
 /* -------------------------------------------------------------------------- */
-/* Self-hosted @font-face declarations (WOFF2, font-display: swap)            */
-/* Expected in public/fonts/:                                                  */
-/* - MonaSansExpanded-Bold.woff2 (700)                                        */
-/* - MonaSansExpanded-ExtraBold.woff2 (800)                                   */
-/* - Satoshi-Medium.woff2 (500)                                               */
-/* - Satoshi-Bold.woff2 (700)                                                 */
-/* - Inter-Regular.woff2 (400)                                                */
-/* - Inter-Medium.woff2 (500)                                                 */
+/* Self-hosted Variable Fonts (DESIGN.md Section 03)                          */
+/* Source: @fontsource-variable/bricolage-grotesque & instrument-sans (OFL)   */
 /* -------------------------------------------------------------------------- */
 
 @font-face {
-  font-family: "Mona Sans Expanded";
-  src: url("/fonts/MonaSansExpanded-Bold.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 800;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Mona Sans Expanded";
-  src: url("/fonts/MonaSansExpanded-ExtraBold.woff2") format("woff2");
-  font-weight: 800;
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial");
+  size-adjust: 101%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Satoshi";
-  src: url("/fonts/Satoshi-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Satoshi";
-  src: url("/fonts/Satoshi-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Inter";
-  src: url("/fonts/Inter-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Inter";
-  src: url("/fonts/Inter-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
+  font-family: "Instrument Sans Fallback";
+  src: local("Arial");
+  size-adjust: 98%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
 }
 
 /* -------------------------------------------------------------------------- */
 /* Theme Color Variables (DESIGN.md Section 02)                               */
+/* Pure CSS prefers-color-scheme; no data-theme, no JS toggle.                */
 /* -------------------------------------------------------------------------- */
 
-:root, [data-theme="dark"] {
-  --ink: #09090B;        /* page background */
-  --surface: #141416;    /* cards, form fields, elevated areas */
-  --line: rgb(255 255 255 / 0.09);
-  --fg: #F4F4F5;         /* primary text */
-  --muted: #A1A1AA;      /* metadata, descriptions */
-  --accent: #5AA9FF;     /* active states, glow, dots, focus ring */
+:root {
+  --ink: #0A0A0C;
+  --surface: #131318;
+  --surface-2: #1C1C23;
+  --line: #2A2A33;
+  --line-strong: #3A3A45;
+  --fg: #F5F5F7;
+  --muted: #A8A8B3;
+  --accent: #C6F432;
+  --accent-text: #C6F432;
+  --on-accent: #0A0A0C;
+  --success: #34D399;
+  --glow: rgba(198, 244, 50, 0.16);
+  --glow-soft: rgba(198, 244, 50, 0.08);
+  --dot: rgba(255, 255, 255, 0.08);
+  --shade: var(--ink);
   --grain-opacity: 0.05;
   color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-[data-theme="light"] {
-  --ink: #FAFAFA;
-  --surface: #FFFFFF;
-  --line: rgb(9 9 11 / 0.10);
-  --fg: #09090B;
-  --muted: #5F5F68;
-  --accent: #1D4ED8;     /* darker so it passes AA on light */
-  --grain-opacity: 0.035;
-  color-scheme: light;
+@media (prefers-color-scheme: light) {
+  :root {
+    --ink: #F6F6F1;
+    --surface: #FFFFFF;
+    --surface-2: #EEEEE6;
+    --line: #D6D6CB;
+    --line-strong: #BDBDB0;
+    --fg: #181812;
+    --muted: #52524C;
+    --accent: #C6F432;
+    --accent-text: #4A6600;
+    --on-accent: #0A0A0C;
+    --success: #0F7B55;
+    --glow: rgba(150, 200, 0, 0.22);
+    --glow-soft: rgba(150, 200, 0, 0.1);
+    --dot: rgba(0, 0, 0, 0.09);
+    --shade: var(--fg);
+    --grain-opacity: 0.035;
+    color-scheme: light;
+  }
 }
-
-/* Horizontal page padding: 20 / 40 / 80 px (DESIGN.md Section 04) */
-:root { --gutter: 20px; }
-@media (min-width: 768px) { :root { --gutter: 40px; } }
-@media (min-width: 1280px) { :root { --gutter: 80px; } }
 
 /* -------------------------------------------------------------------------- */
-/* Tailwind v4 Inline Theme Mappings (DESIGN.md Section 02, 03, 04)           */
+/* Spacing, Gutter, Radius & Layout Variables (DESIGN.md Section 04 & 05)     */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 13px;
+  --space-4: 21px;
+  --space-5: 34px;
+  --space-6: 55px;
+  --space-7: 89px;
+  --space-8: 144px;
+  --gx: 20px;
+  --gutter: var(--gx);
+  --radius-card: 16px;
+  --radius-field: 12px;
+  --radius-media: 24px;
+  --radius-panel: 28px;
+  --radius-pill: 9999px;
+  --header-height: 89px;
+  --pill-max: 700px;
+  --pill-inset: 0px;
+  --menu-top: 110px;
+  --stack-strip: 64px;
+  --stack-top: 80px;
+  --spotlight-size: 640px;
+  --columns-split: 38.2fr 61.8fr;
+  --columns-about: 61.8fr 38.2fr;
+  --columns-journey: 200px 1fr minmax(0, 260px) 44px;
+  --columns-wall: 1fr 1.8fr 1fr;
+  --wall-scale-start: 1.35;
+  --wall-offset-mid: -55px;
+  --wall-offset-side: 89px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gx: 40px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gx: 80px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tailwind v4 Inline Theme Mappings                                          */
 /* -------------------------------------------------------------------------- */
 
 @theme inline {
   --color-ink: var(--ink);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-shade: var(--shade);
 
-  /* Font Families with system fallbacks */
-  --font-display: "Mona Sans Expanded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Font Families */
+  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-display);
+  --font-sans: "Instrument Sans", "Instrument Sans Fallback", "Helvetica Neue", Arial, sans-serif;
 
   /* Spacing Scale (Fibonacci) */
-  --spacing-1: 4px;
-  --spacing-2: 8px;
-  --spacing-3: 13px;
-  --spacing-4: 21px;
-  --spacing-5: 34px;
-  --spacing-6: 55px;
-  --spacing-7: 89px;
-  --spacing-8: 144px;
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-7: var(--space-7);
+  --spacing-8: var(--space-8);
+  --spacing-gutter: var(--gx);
 
   /* Radius Tokens */
-  --radius-card: 16px;
-  --radius-media: 24px;
-  --radius-pill: 9999px;
-  --radius-field: calc(var(--radius-card) - 4px);
+  --radius-card: var(--radius-card);
+  --radius-field: var(--radius-field);
+  --radius-media: var(--radius-media);
+  --radius-panel: var(--radius-panel);
+  --radius-pill: var(--radius-pill);
 
-  /* Layout tokens */
-  --spacing-gutter: var(--gutter);
-  --container-content: 1280px;
+  /* Shadows */
+  --shadow-footer-panel: 0 -24px 48px -28px rgba(0, 0, 0, 0.7);
 
-  /* Fluid Typography Scale */
+  /* Motion, blur and image ratio tokens */
+  --ease-motion: cubic-bezier(0.22, 1, 0.36, 1);
+  --blur-pill: 14px;
+  --leading-hero: 1.05;
+  --tracking-hero: -0.03em;
+  --aspect-card: 16 / 10;
+  --aspect-works: 4 / 3;
+  --aspect-wall-side: 8 / 9;
+  --aspect-tall: 4 / 5;
+  --aspect-portrait: 3 / 4;
+
+  /* Container tokens */
+  --container-content: calc(1280px + 2 * var(--gx));
+  --container-inner: 1280px;
+
+  /* Fluid Typography Scale (DESIGN.md Section 03) */
   --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.333rem);
   --text-xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
   --text-2xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);
-  --text-3xl: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
-  --text-hero: clamp(3rem, 1.5rem + 6vw, 6rem);
+  --text-3xl: clamp(2.75rem, 7vw, 5.25rem);
+  --text-hero: clamp(2rem, 6.2vw, 5.25rem);
 }
 
-/* Base Body Styles */
+/* -------------------------------------------------------------------------- */
+/* Base Styles                                                                */
+/* -------------------------------------------------------------------------- */
+
 html {
   background-color: var(--ink);
   color: var(--fg);
   font-family: var(--font-sans);
+  scroll-padding-top: 110px;
 }
 
 body {
@@ -150,6 +222,76 @@ body {
   min-height: 100vh;
   background-color: var(--ink);
   color: var(--fg);
+  font-size: 17px;
+  line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--ink);
+  z-index: 40;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+* {
+  scrollbar-color: var(--line) var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Dotted grid helper used by Hero and Footer stage */
+.dot-grid {
+  background: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 10%, transparent 75%);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Keyframes & Scroll-driven CSS (guarded)                                    */
+/* -------------------------------------------------------------------------- */
+
+@keyframes heading-wipe {
+  from { clip-path: inset(0 0 100% 0); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes reveal-rise {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes reveal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes footer-grow {
+  from { transform: scale(0.86); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+
+@supports (animation-timeline: view()) {
+  .footer-stage-heading {
+    animation: footer-grow linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-stage-heading {
+    animation: none !important;
+  }
 }

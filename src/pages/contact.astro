@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import { site, CONTACT_INTERESTS } from '../data/site.js';
+
+const form = site.contactForm;
+const { fields } = form;
+const linkedin = site.socials.find((social) => social.label === 'LinkedIn');
+
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text';
+const fieldClass = `min-h-11 w-full rounded-field border border-line-strong bg-surface px-4 py-3 text-base text-fg placeholder:text-muted aria-invalid:border-fg ${focusRing}`;
+const labelClass = 'text-sm font-medium text-fg';
+const errorClass = 'flex items-center gap-2 text-sm text-fg';
+---
+
+<BaseLayout title={form.title}>
+  <section aria-labelledby="contact-heading" class="mx-auto max-w-content px-gutter pt-7 md:pt-8">
+    <div class="mb-6">
+      <Eyebrow>{form.eyebrow}</Eyebrow>
+      <h1
+        id="contact-heading"
+        class="mt-3 font-display text-3xl leading-hero font-bold tracking-hero text-balance motion-safe:animate-[heading-wipe_800ms_var(--ease-motion)_both] motion-reduce:animate-[reveal-fade_500ms_var(--ease-motion)_both]"
+      >
+        {form.headingLead}<span class="text-accent-text">{form.headingAccent}</span>
+      </h1>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-(--columns-about) lg:items-start">
+      <form
+        novalidate
+        data-contact-form
+        class="flex flex-col gap-4 motion-safe:animate-[reveal-rise_500ms_var(--ease-motion)_80ms_both] motion-reduce:animate-[reveal-fade_500ms_var(--ease-motion)_both]"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="flex flex-col gap-2">
+            <label for="contact-name" class={labelClass}>{fields.name.label}</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              maxlength="100"
+              placeholder={fields.name.placeholder}
+              aria-required="true"
+              aria-describedby="contact-name-error"
+              class={fieldClass}
+            />
+            <p id="contact-name-error" hidden class={errorClass}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+              <span>{fields.name.error}</span>
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label for="contact-email" class={labelClass}>{fields.email.label}</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="200"
+              placeholder={fields.email.placeholder}
+              aria-required="true"
+              aria-describedby="contact-email-error"
+              class={fieldClass}
+            />
+            <p id="contact-email-error" hidden class={errorClass}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+              <span>{fields.email.error}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="contact-interest" class={labelClass}>{fields.interest.label}</label>
+          <select id="contact-interest" name="interest" class={fieldClass}>
+            {
+              CONTACT_INTERESTS.map((option) => (
+                <option value={option} selected={option === fields.interest.defaultValue}>
+                  {option}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="contact-message" class={labelClass}>{fields.message.label}</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="5"
+            maxlength="2000"
+            placeholder={fields.message.placeholder}
+            aria-required="true"
+            aria-describedby="contact-message-error"
+            class={`${fieldClass} resize-y`}
+          ></textarea>
+          <p id="contact-message-error" hidden class={errorClass}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+            <span>{fields.message.error}</span>
+          </p>
+        </div>
+
+        <!-- Honeypot: hidden from people and screen readers, must stay empty -->
+        <div class="sr-only" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            data-contact-submit
+            data-sending-label={form.sendingLabel}
+            class={`inline-flex min-h-11 w-full items-center justify-center rounded-pill bg-accent px-5 font-heading text-sm font-bold text-on-accent disabled:opacity-60 motion-safe:transition-transform hover:-translate-y-0.5 md:w-auto ${focusRing}`}
+          >
+            {form.submitLabel}
+          </button>
+        </div>
+
+        <p data-contact-success role="status" tabindex="-1" hidden class={`${errorClass} ${focusRing}`}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+          <span>{form.success}</span>
+        </p>
+
+        <div
+          data-contact-error
+          data-error-default={form.error}
+          data-error-rate-limited={form.rateLimited}
+          role="alert"
+          hidden
+          class="flex flex-wrap items-center gap-3 text-sm text-fg"
+        >
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+            <span data-contact-error-text>{form.error}</span>
+          </span>
+          <button type="button" data-contact-retry class={`inline-flex min-h-11 items-center rounded-pill border border-line-strong px-4 font-heading text-sm font-bold text-fg hover:bg-surface-2 ${focusRing}`}>
+            {form.retryLabel}
+          </button>
+          {
+            linkedin && (
+              <a href={linkedin.url} target="_blank" rel="noopener noreferrer" class={`inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-fg ${focusRing}`}>
+                {linkedin.label}
+              </a>
+            )
+          }
+        </div>
+      </form>
+
+      <aside
+        aria-labelledby="stay-connected-heading"
+        class="rounded-media bg-accent p-5 text-on-accent motion-safe:animate-[reveal-rise_500ms_var(--ease-motion)_160ms_both] motion-reduce:animate-[reveal-fade_500ms_var(--ease-motion)_both]"
+      >
+        <h2 id="stay-connected-heading" class="font-heading text-xl font-bold">{form.stayConnectedHeading}</h2>
+        <ul class="mt-4 divide-y divide-on-accent/20 border-t border-on-accent/20">
+          {
+            site.socials.map((social) => (
+              <li>
+                <a
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group flex min-h-11 items-center justify-between py-3 font-medium text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-accent"
+                >
+                  <span>{social.label}</span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="motion-safe:transition-transform motion-safe:duration-300 [@media(hover:hover)]:group-hover:translate-x-1 [@media(hover:hover)]:group-hover:-translate-y-1 group-focus-visible:translate-x-1 group-focus-visible:-translate-y-1"
+                  >
+                    <path d="M7 17L17 7M8 7h9v9" />
+                  </svg>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { init } from '../scripts/contact-form.js';
+  init();
+</script>

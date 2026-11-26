@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+
+// Always 9 tiles. Slot N uses src/assets/images/wall/wall-0N.(jpg|jpeg|png|webp) when it exists, otherwise a dummy tile.
+const modules = import.meta.glob('../../assets/images/wall/*.{jpg,jpeg,png,webp}', { eager: true });
+const imageBySlot = {};
+Object.entries(modules).forEach(([path, module]) => {
+  const match = path.match(/wall-0([1-9])\.(?:jpe?g|png|webp)$/i);
+  if (match) imageBySlot[Number(match[1])] = module.default;
+});
+
+// Uniform rectangles per column (middle 16:10, outer 8:9) so each row forms an even band.
+// Offset token drives scroll-linked alignment (see parallax-wall.js).
+const columns = [
+  { offset: 'var(--wall-offset-side)', ratio: 'aspect-wall-side' },
+  { offset: 'var(--wall-offset-mid)', ratio: 'aspect-card' },
+  { offset: 'var(--wall-offset-side)', ratio: 'aspect-wall-side' },
+].map((column, columnIndex) => ({
+  ...column,
+  tiles: Array.from({ length: 3 }, (_, rowIndex) => {
+    const slot = columnIndex * 3 + rowIndex;
+    return { ratio: column.ratio, src: imageBySlot[slot + 1], angle: `${120 + ((slot * 23) % 60)}deg` };
+  }),
+}));
+---
+
+<section data-showcase aria-hidden="true" class="overflow-hidden px-3">
+  <div
+    data-art-wall
+    class="grid w-full origin-center grid-cols-(--columns-wall) gap-3 will-change-transform [transform:scale(calc(1_+_(var(--wall-scale-start)_-_1)_*_(1_-_var(--wall-p,1))))]"
+  >
+    {
+      columns.map((column) => (
+        <div
+          style={`--col-offset:${column.offset}`}
+          class="flex flex-col gap-3 will-change-transform [transform:translate3d(0,calc(var(--col-offset)_*_(1_-_var(--wall-p,1))),0)]"
+        >
+          {column.tiles.map((tile) =>
+            tile.src ? (
+              <div class={`overflow-hidden rounded-card bg-surface ${tile.ratio}`}>
+                <Image src={tile.src} alt="" widths={[480, 960, 1600]} sizes="40vw" class="size-full object-cover" />
+              </div>
+            ) : (
+              <div
+                aria-hidden="true"
+                style={`--tile-angle:${tile.angle}`}
+                class={`rounded-card bg-[linear-gradient(var(--tile-angle),var(--surface),color-mix(in_srgb,var(--surface),var(--fg)_6%))] ${tile.ratio}`}
+              />
+            ),
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { init } from '../../scripts/parallax-wall.js';
+  init();
+</script>

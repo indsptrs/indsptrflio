@@ -1,0 +1,65 @@
+---
+import LanguageSwitch from './LanguageSwitch.astro';
+import Button from './Button.astro';
+import { site } from '../../data/site.js';
+
+const { isCurrent } = Astro.props;
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text';
+const staggerClasses = [
+  'group-data-open/menu:motion-safe:delay-120',
+  'group-data-open/menu:motion-safe:delay-175',
+  'group-data-open/menu:motion-safe:delay-230',
+];
+---
+
+<div
+  id="mobile-menu"
+  role="dialog"
+  aria-label="Menu"
+  aria-modal="true"
+  data-mobile-menu
+  class:list={[
+    'group/menu fixed inset-0 z-25 overflow-auto bg-ink px-gutter pb-6 pt-[calc(env(safe-area-inset-top,0px)+var(--menu-top))] md:hidden',
+    'invisible opacity-0 motion-safe:[clip-path:inset(0_0_100%_0)]',
+    'data-open:visible data-open:opacity-100 data-open:motion-safe:[clip-path:inset(0)]',
+    'motion-safe:transition-[clip-path,opacity,visibility] motion-safe:duration-600 motion-safe:ease-motion',
+    'motion-reduce:transition-opacity motion-reduce:duration-200',
+  ]}
+>
+  <nav aria-label="Mobile">
+    <ul class="flex flex-col">
+      {
+        site.nav.map((item, index) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class:list={[
+                'block border-b border-line py-4 font-display text-3xl leading-none font-bold tracking-hero text-fg',
+                'aria-[current=page]:text-accent-text',
+                'opacity-0 motion-safe:translate-y-6 group-data-open/menu:opacity-100 group-data-open/menu:motion-safe:translate-y-0',
+                'motion-safe:transition-[opacity,transform,color] motion-safe:duration-500 motion-safe:ease-motion',
+                staggerClasses[index] ?? '',
+                focusRing,
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div
+    class:list={[
+      'mt-5 flex flex-wrap items-center gap-3',
+      'opacity-0 motion-safe:translate-y-6 group-data-open/menu:opacity-100 group-data-open/menu:motion-safe:translate-y-0',
+      'motion-safe:transition-[opacity,transform] motion-safe:duration-500 motion-safe:ease-motion group-data-open/menu:motion-safe:delay-285',
+    ]}
+  >
+    <Button href="/contact" class="flex-1">{site.contactLabel}</Button>
+    <LanguageSwitch />
+  </div>
+</div>

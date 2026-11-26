@@ -1,0 +1,36 @@
+---
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  class: className = '',
+  ...attributes
+} = Astro.props;
+
+const variants = {
+  primary: 'border-transparent bg-accent text-on-accent [@media(hover:hover)]:hover:-translate-y-0.5',
+  ghost: 'border-line-strong bg-transparent text-fg hover:border-accent-text hover:bg-surface-2',
+  secondary: 'border-line-strong bg-transparent text-fg hover:border-accent-text hover:bg-surface-2',
+  outline: 'border-line-strong bg-transparent text-fg hover:border-accent-text hover:bg-surface-2',
+};
+
+const sizes = {
+  md: 'min-h-12 px-4 text-base',
+  sm: 'min-h-11 px-4 text-sm',
+};
+---
+
+<a
+  href={href}
+  class:list={[
+    'group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-pill border font-sans font-semibold',
+    'motion-safe:transition-[transform,color,background-color,border-color] motion-safe:duration-350 motion-safe:ease-motion',
+    '[&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:motion-safe:transition-transform [&_svg]:motion-safe:duration-350 [&_svg]:motion-safe:ease-motion',
+    '[@media(hover:hover)]:hover:[&_svg]:translate-x-0.75 [@media(hover:hover)]:hover:[&_svg]:-translate-y-0.75',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text',
+    variants[variant] ?? variants.primary,
+    sizes[size] ?? sizes.md,
+    className,
+  ]}
+  {...attributes}><slot /></a
+>

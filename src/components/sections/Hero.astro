@@ -1,0 +1,46 @@
+---
+import Button from '../ui/Button.astro';
+import { site } from '../../data/site.js';
+
+const { hero } = site;
+const lastLine = hero.headlineLines.length - 1;
+---
+
+<section
+  data-hero
+  class="relative isolate flex min-h-[calc(100svh-var(--header-height))] items-center overflow-clip before:pointer-events-none before:absolute before:top-0 before:left-0 before:-z-10 before:size-(--spotlight-size) before:rounded-pill before:bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_12%,transparent),transparent)] before:opacity-0 before:[transform:translate3d(var(--spot-x,0px),var(--spot-y,0px),0)_translate(-50%,-50%)] data-[spot=on]:before:opacity-100 motion-safe:before:transition-opacity motion-safe:before:duration-500"
+>
+  <div class="mx-auto flex w-full max-w-content flex-col items-center px-gutter text-center">
+    <p class="text-lg text-muted">
+      {hero.greeting.prefix}<span class="font-medium text-fg">{hero.greeting.name}</span>{hero.greeting.suffix}
+    </p>
+    <h1 class="mt-4 font-display text-hero leading-hero font-bold tracking-hero text-balance">
+      {
+        hero.headlineLines.map((line, index) => (
+          <>
+            <span class="lg:block">
+              {line}
+              {index === lastLine && <span class="text-accent-text">{hero.headlineAccent}</span>}
+            </span>{' '}
+          </>
+        ))
+      }
+    </h1>
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+      <Button href={hero.primaryCta.href}>
+        {hero.primaryCta.label}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </Button>
+      <Button href={hero.secondaryCta.href} variant="outline">
+        {hero.secondaryCta.label}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </Button>
+    </div>
+    <p class="mt-5 text-sm text-muted">{hero.locationLine}</p>
+  </div>
+</section>
+
+<script>
+  import { init } from '../../scripts/spotlight.js';
+  init();
+</script>

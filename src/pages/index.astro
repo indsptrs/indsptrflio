@@ -1,9 +1,16 @@
 ---
+import Hero from '../components/sections/Hero.astro';
+import ArtWall from '../components/sections/ArtWall.astro';
+import AboutPreview from '../components/sections/AboutPreview.astro';
+import SelectedWorks from '../components/sections/SelectedWorks.astro';
+import Journey from '../components/sections/Journey.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="INDRA.">
-  <section class="max-w-[1280px] mx-auto px-[20px] md:px-[40px] xl:px-[80px] py-[89px] xl:py-[144px]">
-    <h1 class="font-display text-hero font-bold tracking-tight">INDRA.</h1>
-  </section>
+  <Hero />
+  <ArtWall />
+  <AboutPreview />
+  <SelectedWorks />
+  <Journey />
 </BaseLayout>
