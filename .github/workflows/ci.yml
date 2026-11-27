@@ -29,6 +29,9 @@ jobs:
       - name: Check data integrity
         run: npm run check:data
 
+      - name: Test contact serverless function
+        run: npm run test:contact
+
       - name: Build site
         run: npm run build
 

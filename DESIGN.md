@@ -8,7 +8,6 @@ Style: Tactile Minimalism 2026, with a dark theme as primary and a light theme a
 Vibe: deep, quiet, physical and highly legible, in the spirit of tools like Raycast (near-neutral black, hairline borders, soft glow), but with INDRA's own lime accent.
 - Avoid clutter, noisy backgrounds and unnecessary borders.
 - Quiet, purposeful physics: subtle lift, soft glow, no bounce.
-- Grain: a small static SVG tile (≤ 2 KB) as a background texture at 3–5% opacity. **No `mix-blend-mode`, no full-screen blended overlay.** Opacity is set per theme.
 - Persona A (recruiter) wins: if a visual effect slows or confuses the first 60 seconds, drop the effect.
 
 ## 02. Color Tokens
@@ -29,7 +28,6 @@ Token names (utility examples): `ink` → `bg-ink`, `surface` → `bg-surface`, 
   --accent-text: #C6F432;  /* lime as text, focus ring, highlight phrase */
   --on-accent: #0A0A0C;    /* text on lime */
   --success: #34D399;      /* "available" status dot */
-  --grain-opacity: 0.05;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) { :root {
@@ -44,7 +42,6 @@ Token names (utility examples): `ink` → `bg-ink`, `surface` → `bg-surface`, 
   --accent-text: #4A6600;  /* lime as text on light */
   --on-accent: #0A0A0C;
   --success: #0F7B55;      /* assumption: darker green so it reads on light */
-  --grain-opacity: 0.035;
   color-scheme: light;
 } }
 @theme inline {

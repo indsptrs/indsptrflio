@@ -103,6 +103,14 @@ export const ui = {
     'footer.ctaLead': 'Got a project?',
     'footer.ctaAccent': "Let's talk.",
     'footer.ctaLabel': 'Start a conversation',
+    // REVIEW: owner (404 copy drafted by agent)
+    'notFound.title': '404 — INDRA.',
+    'notFound.description': 'The page you requested could not be found.',
+    'notFound.headingLead': 'Page not ',
+    'notFound.headingAccent': 'found.',
+    'notFound.body': 'The link may be outdated or moved. Explore selected work or return home.',
+    'notFound.homeCta': 'Back to Home',
+    'notFound.worksCta': 'Explore Works',
   },
   id: {
     'a11y.skip': 'Lewati ke konten',
@@ -206,6 +214,14 @@ export const ui = {
     'footer.ctaLead': 'Punya proyek?',
     'footer.ctaAccent': 'Ayo bicara.',
     'footer.ctaLabel': 'Mulai percakapan',
+    // REVIEW: owner (teks 404 bahasa Indonesia ditulis agen)
+    'notFound.title': '404 — INDRA.',
+    'notFound.description': 'Halaman yang Anda cari tidak ditemukan.',
+    'notFound.headingLead': 'Halaman tidak ',
+    'notFound.headingAccent': 'ditemukan.',
+    'notFound.body': 'Tautan mungkin sudah kedaluwarsa atau dipindahkan. Jelajahi karya pilihan atau kembali ke beranda.',
+    'notFound.homeCta': 'Kembali ke Beranda',
+    'notFound.worksCta': 'Jelajahi Karya',
   },
 };
 

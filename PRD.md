@@ -156,7 +156,6 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 - [ ] Both themes pass text contrast 4.5:1 and Lighthouse Accessibility ≥ 95.
 - [ ] Theme follows the visitor's system setting only (CSS `prefers-color-scheme`); there is no theme toggle, no `localStorage` and no theme script, so there is no flash.
 - [ ] Language switch (EN | ID) is a link pair to the same page in the other language; `/` and `/id/` both work for every route; `lang`, `hreflang` and canonical are correct; missing Indonesian text falls back to English and is reported by `check:data`.
-- [ ] Grain is a static SVG tile ≤ 2 KB with no `mix-blend-mode`.
 - [ ] Only the two approved font families are used (Bricolage Grotesque, Instrument Sans).
 
 **CF-10 Responsive**

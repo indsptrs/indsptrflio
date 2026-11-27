@@ -11,15 +11,11 @@ const total = projects.length;
 const pad = (n) => String(n).padStart(2, '0');
 
 const title = project.fullName || project.shortName;
-const typeLabel = t(lang, `works.filter.${project.type}`);
-const tags = [...(project.categories || []), typeLabel].filter(Boolean);
+const tags = [...(project.categories || []), t(lang, `works.filter.${project.type}`)].filter(Boolean);
 const summary = pick(project.summary, lang);
-
 const timeline = pick(project.timeline || project.duration || '', lang);
-const services =
-  Array.isArray(project.services) && project.services.length > 0
-    ? project.services.join(', ')
-    : (project.categories || []).join(', ');
+const services = (project.services?.length ? project.services : project.categories || []).join(', ');
+
 const metaRows = [
   { label: t(lang, 'detail.yearLabel'), value: project.year || '—', missing: !project.year },
   { label: t(lang, 'detail.timelineLabel'), value: timeline || '—', missing: !timeline },
@@ -33,32 +29,20 @@ const metaRows = [
 ];
 
 const heroMedia = project.hero?.src || project.cover || null;
-const heroAlt = project.hero?.alt || `${title} preview`;
 const heroAngle = `${120 + ((index * 23) % 60)}deg`;
 const resultAngle = `${150 + ((index * 29) % 60)}deg`;
+const hasColors = Boolean(project.brand?.colors?.length);
+const hasFonts = Boolean(project.brand?.fonts?.length);
 
-const hasLogo = Boolean(project.brand?.logo);
-const hasColors = Array.isArray(project.brand?.colors) && project.brand.colors.length > 0;
-const hasFonts = Array.isArray(project.brand?.fonts) && project.brand.fonts.length > 0;
+const storyRows = [
+  { id: 'detail-challenges', label: t(lang, 'detail.challengesHeading'), headline: pick(project.challenge?.headline, lang), text: pick(project.challenge?.text, lang) },
+  { id: 'detail-solutions', label: t(lang, 'detail.solutionsHeading'), headline: pick(project.solution?.headline, lang), text: pick(project.solution?.text, lang) },
+];
 
-const challengeHeadline = pick(project.challenge?.headline, lang);
-const challengeText = pick(project.challenge?.text, lang);
-const hasChallenge = Boolean(challengeHeadline || challengeText);
-
-const solutionHeadline = pick(project.solution?.headline, lang);
-const solutionText = pick(project.solution?.text, lang);
-const hasSolution = Boolean(solutionHeadline || solutionText);
-
-const resultMedia = project.resultImage || null;
 const resultsHeadline = pick(project.results?.headline, lang);
 const resultsText = pick(project.results?.text, lang);
-const hasResultsCopy = Boolean(resultsHeadline || resultsText);
-const rawMetrics = Array.isArray(project.results?.metrics) ? project.results.metrics.slice(0, 3) : [];
-const metricSlots = [0, 1, 2].map((slot) => rawMetrics[slot] ?? null);
-
-const moreProjects = [1, 2]
-  .map((offset) => projects[(index + offset) % total])
-  .filter((item) => item && item.slug !== project.slug);
+const metricSlots = [0, 1, 2].map((slot) => project.results?.metrics?.[slot] ?? null);
+const moreProjects = [1, 2].map((offset) => projects[(index + offset) % total]).filter((item) => item && item.slug !== project.slug);
 ---
 
 <BaseLayout lang={lang} title={`${title} — ${site.name}`} description={summary || undefined} ogImage={project.og || undefined}>
@@ -67,9 +51,7 @@ const moreProjects = [1, 2]
       <a
         href={localePath('/works', lang)}
         class="inline-flex min-h-11 items-center rounded-pill text-muted hover:text-fg motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
-      >
-        {t(lang, 'detail.backLabel')}
-      </a>
+      >{t(lang, 'detail.backLabel')}</a>
       <span class="tabular-nums">{pad(index + 1)} / {pad(total)}</span>
     </div>
 
@@ -78,152 +60,87 @@ const moreProjects = [1, 2]
         <h1 class="font-display text-detail-title leading-hero font-extrabold tracking-hero text-balance text-fg">
           {title}<span class="text-accent-text">.</span>
         </h1>
-
-        {
-          tags.length > 0 && (
-            <ul class="my-4 flex flex-wrap gap-2">
-              {tags.map((tag) => (
-                <li class="whitespace-nowrap rounded-pill border border-line bg-surface px-3.5 py-1.5 text-sm text-muted">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          )
-        }
-
-        {
-          summary ? (
-            <p class="max-w-[30ch] text-lg text-muted">{summary}</p>
-          ) : (
-            <div aria-hidden="true" class="flex max-w-[30ch] flex-col gap-2">
-              <span class="block h-4 w-full rounded-field bg-surface-2" />
-              <span class="block h-4 w-4/5 rounded-field bg-surface-2" />
-            </div>
-          )
-        }
+        {tags.length > 0 && (
+          <ul class="my-4 flex flex-wrap gap-2">
+            {tags.map((tag) => <li class="whitespace-nowrap rounded-pill border border-line bg-surface px-3.5 py-1.5 text-sm text-muted">{tag}</li>)}
+          </ul>
+        )}
+        {summary ? (
+          <p class="max-w-[30ch] text-lg text-muted">{summary}</p>
+        ) : (
+          <div aria-hidden="true" class="flex max-w-[30ch] flex-col gap-2">
+            <span class="block h-4 w-full rounded-field bg-surface-2" />
+            <span class="block h-4 w-4/5 rounded-field bg-surface-2" />
+          </div>
+        )}
       </div>
 
       <dl class="border-t border-line">
-        {
-          metaRows.map((row) => (
-            <div class="grid grid-cols-[120px_1fr] items-baseline gap-3 border-b border-line py-3 sm:grid-cols-[140px_1fr]">
-              <dt class="font-sans text-sm tracking-wider text-muted">{row.label}</dt>
-              <dd class:list={['min-w-0 font-medium', row.missing ? 'text-muted' : 'text-fg']}>
-                {row.href ? (
-                  <a
-                    href={row.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex min-h-11 items-center text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
-                  >
-                    {row.value}
-                  </a>
-                ) : (
-                  row.value
-                )}
-              </dd>
-            </div>
-          ))
-        }
+        {metaRows.map((row) => (
+          <div class="grid grid-cols-[120px_1fr] items-baseline gap-3 border-b border-line py-3 sm:grid-cols-[140px_1fr]">
+            <dt class="font-sans text-sm tracking-wider text-muted">{row.label}</dt>
+            <dd class:list={['min-w-0 font-medium', row.missing ? 'text-muted' : 'text-fg']}>
+              {row.href ? (
+                <a href={row.href} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">{row.value}</a>
+              ) : row.value}
+            </dd>
+          </div>
+        ))}
       </dl>
     </header>
 
     <div class="portrait-unwrap aspect-video overflow-hidden rounded-panel border border-line bg-surface">
-      {
-        heroMedia ? (
-          <Image
-            src={heroMedia}
-            alt={heroAlt}
-            widths={[640, 1280]}
-            sizes="(min-width: 1280px) 1280px, 100vw"
-            loading="eager"
-            fetchpriority="high"
-            class="size-full object-cover"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            style={`--tile-angle:${heroAngle}`}
-            class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))]"
-          />
-        )
-      }
+      {heroMedia ? (
+        <Image src={heroMedia} alt={project.hero?.alt || `${title} preview`} widths={[640, 1280]} sizes="(min-width: 1280px) 1280px, 100vw" loading="eager" fetchpriority="high" class="size-full object-cover" />
+      ) : (
+        <div aria-hidden="true" style={`--tile-angle:${heroAngle}`} class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))]" />
+      )}
     </div>
 
     <section aria-label={t(lang, 'detail.designSystemHeading')} class="my-4 grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="flex min-h-[280px] flex-col justify-between gap-4 rounded-panel border border-line bg-surface p-5">
         <div class="grid flex-1 place-items-center">
-          {
-            hasLogo && (
-              <Image
-                src={project.brand.logo}
-                alt={`${title} logo`}
-                widths={[320, 640]}
-                class="max-h-56 w-auto object-contain"
-              />
-            )
-          }
+          {project.brand?.logo && <Image src={project.brand.logo} alt={`${title} logo`} widths={[320, 640]} class="max-h-56 w-auto object-contain" />}
         </div>
         <h2 class="font-sans text-sm font-semibold text-muted">{t(lang, 'detail.logoHeading')}</h2>
       </div>
 
       <div class="flex min-h-[280px] flex-col justify-between gap-4 rounded-panel border border-line bg-surface p-5">
         <div class="flex flex-1 flex-col justify-between gap-4">
-          {
-            hasColors && (
-              <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {project.brand.colors.slice(0, 4).map((swatch) => (
-                  <li class="text-sm text-muted">
-                    <span
-                      aria-hidden="true"
-                      style={`background:${swatch.hex}`}
-                      class="mb-2 block aspect-square rounded-card border border-line"
-                    />
-                    <span class="block text-fg">{swatch.name}</span>
-                    <span class="block text-xs">{swatch.hex}</span>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
-
-          {
-            hasFonts && (
-              <ul class="flex flex-wrap gap-5 text-sm text-muted">
-                {project.brand.fonts.slice(0, 2).map((fontName) => (
-                  <li>
-                    <span aria-hidden="true" class="block font-display text-2xl leading-tight font-bold text-fg">
-                      Aa
-                    </span>
-                    <span>{fontName}</span>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
+          {hasColors && (
+            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {project.brand.colors.slice(0, 4).map((swatch) => (
+                <li class="text-sm text-muted">
+                  <span aria-hidden="true" style={`background:${swatch.hex}`} class="mb-2 block aspect-square rounded-card border border-line" />
+                  <span class="block text-fg">{swatch.name}</span>
+                  <span class="block text-xs">{swatch.hex}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {hasFonts && (
+            <ul class="flex flex-wrap gap-5 text-sm text-muted">
+              {project.brand.fonts.slice(0, 2).map((fontName) => (
+                <li>
+                  <span aria-hidden="true" class="block font-display text-2xl leading-tight font-bold text-fg">Aa</span>
+                  <span>{fontName}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <h2 class="font-sans text-sm font-semibold text-muted">{t(lang, 'detail.designSystemHeading')}</h2>
       </div>
     </section>
 
-    <section
-      aria-labelledby="detail-challenges"
-      data-reveal="0"
-      class="grid grid-cols-1 gap-4 border-t border-line py-5 md:grid-cols-(--columns-detail-row) md:py-6"
-    >
-      <h2 id="detail-challenges" class="font-sans text-xl font-medium text-muted">
-        {t(lang, 'detail.challengesHeading')}<span class="text-accent-text">.</span>
-      </h2>
-      <div>
-        {
-          hasChallenge ? (
+    {storyRows.map((row, rowIndex) => (
+      <section aria-labelledby={row.id} data-reveal={String(rowIndex)} class="grid grid-cols-1 gap-4 border-t border-line py-5 md:grid-cols-(--columns-detail-row) md:py-6">
+        <h2 id={row.id} class="font-sans text-xl font-medium text-muted">{row.label}<span class="text-accent-text">.</span></h2>
+        <div>
+          {row.headline || row.text ? (
             <>
-              {challengeHeadline && (
-                <p class="mb-4 max-w-[20ch] font-display text-detail-key leading-tight font-semibold tracking-tight text-fg">
-                  {challengeHeadline}
-                </p>
-              )}
-              {challengeText && <p class="max-w-[68ch] text-base text-muted">{challengeText}</p>}
+              {row.headline && <p class="mb-4 max-w-[20ch] font-display text-detail-key leading-tight font-semibold tracking-tight text-fg">{row.headline}</p>}
+              {row.text && <p class="max-w-[68ch] text-base text-muted">{row.text}</p>}
             </>
           ) : (
             <div aria-hidden="true" class="flex max-w-[68ch] flex-col gap-3">
@@ -231,192 +148,92 @@ const moreProjects = [1, 2]
               <span class="block h-4 w-full rounded-field bg-surface-2" />
               <span class="block h-4 w-5/6 rounded-field bg-surface-2" />
             </div>
-          )
-        }
-      </div>
-    </section>
-
-    <section
-      aria-labelledby="detail-solutions"
-      data-reveal="1"
-      class="grid grid-cols-1 gap-4 border-t border-line py-5 md:grid-cols-(--columns-detail-row) md:py-6"
-    >
-      <h2 id="detail-solutions" class="font-sans text-xl font-medium text-muted">
-        {t(lang, 'detail.solutionsHeading')}<span class="text-accent-text">.</span>
-      </h2>
-      <div>
-        {
-          hasSolution ? (
-            <>
-              {solutionHeadline && (
-                <p class="mb-4 max-w-[20ch] font-display text-detail-key leading-tight font-semibold tracking-tight text-fg">
-                  {solutionHeadline}
-                </p>
-              )}
-              {solutionText && <p class="max-w-[68ch] text-base text-muted">{solutionText}</p>}
-            </>
-          ) : (
-            <div aria-hidden="true" class="flex max-w-[68ch] flex-col gap-3">
-              <span class="mb-1 block h-7 w-4/5 max-w-md rounded-field bg-surface-2" />
-              <span class="block h-4 w-full rounded-field bg-surface-2" />
-              <span class="block h-4 w-5/6 rounded-field bg-surface-2" />
-            </div>
-          )
-        }
-      </div>
-    </section>
+          )}
+        </div>
+      </section>
+    ))}
 
     <div class="portrait-unwrap aspect-[2/1] overflow-hidden rounded-panel border border-line bg-surface">
-      {
-        resultMedia ? (
-          <Image
-            src={resultMedia}
-            alt={`${title} result`}
-            widths={[640, 1280]}
-            sizes="(min-width: 1280px) 1280px, 100vw"
-            class="size-full object-cover"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            style={`--tile-angle:${resultAngle}`}
-            class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))]"
-          />
-        )
-      }
+      {project.resultImage ? (
+        <Image src={project.resultImage} alt={`${title} result`} widths={[640, 1280]} sizes="(min-width: 1280px) 1280px, 100vw" class="size-full object-cover" />
+      ) : (
+        <div aria-hidden="true" style={`--tile-angle:${resultAngle}`} class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))]" />
+      )}
     </div>
 
-    <section
-      aria-labelledby="detail-results"
-      data-reveal="2"
-      class="grid grid-cols-1 gap-4 border-t border-line py-5 md:grid-cols-(--columns-detail-row) md:py-6"
-    >
-      <h2 id="detail-results" class="font-sans text-xl font-medium text-muted">
-        {t(lang, 'detail.resultsHeading')}<span class="text-accent-text">.</span>
-      </h2>
+    <section aria-labelledby="detail-results" data-reveal="2" class="grid grid-cols-1 gap-4 border-t border-line py-5 md:grid-cols-(--columns-detail-row) md:py-6">
+      <h2 id="detail-results" class="font-sans text-xl font-medium text-muted">{t(lang, 'detail.resultsHeading')}<span class="text-accent-text">.</span></h2>
       <div>
-        {
-          hasResultsCopy ? (
-            <>
-              {resultsHeadline && (
-                <p class="mb-4 max-w-[20ch] font-display text-detail-key leading-tight font-semibold tracking-tight text-fg">
-                  {resultsHeadline}
-                </p>
-              )}
-              {resultsText && <p class="max-w-[68ch] text-base text-muted">{resultsText}</p>}
-            </>
-          ) : (
-            <div aria-hidden="true" class="flex max-w-[68ch] flex-col gap-3">
-              <span class="mb-1 block h-7 w-4/5 max-w-md rounded-field bg-surface-2" />
-              <span class="block h-4 w-full rounded-field bg-surface-2" />
-              <span class="block h-4 w-4/6 rounded-field bg-surface-2" />
-            </div>
-          )
-        }
+        {resultsHeadline || resultsText ? (
+          <>
+            {resultsHeadline && <p class="mb-4 max-w-[20ch] font-display text-detail-key leading-tight font-semibold tracking-tight text-fg">{resultsHeadline}</p>}
+            {resultsText && <p class="max-w-[68ch] text-base text-muted">{resultsText}</p>}
+          </>
+        ) : (
+          <div aria-hidden="true" class="flex max-w-[68ch] flex-col gap-3">
+            <span class="mb-1 block h-7 w-4/5 max-w-md rounded-field bg-surface-2" />
+            <span class="block h-4 w-full rounded-field bg-surface-2" />
+            <span class="block h-4 w-4/6 rounded-field bg-surface-2" />
+          </div>
+        )}
 
         <ul class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-          {
-            metricSlots.map((metric, metricIndex) => {
-              const isHighlight = metricIndex === 2;
-              return (
-                <li
-                  class:list={[
-                    'rounded-media border p-4 text-sm',
-                    isHighlight ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-muted',
-                  ]}
-                >
-                  <strong
-                    class:list={[
-                      'mb-2 block font-display text-2xl leading-none font-bold',
-                      isHighlight ? 'text-on-accent' : metric ? 'text-fg' : 'text-muted',
-                    ]}
-                  >
-                    {metric?.value || '—'}
-                  </strong>
-                  {metric?.label ? (
-                    <span>{pick(metric.label, lang)}</span>
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      class:list={[
-                        'block h-3.5 w-2/3 rounded-field',
-                        isHighlight ? 'bg-on-accent/20' : 'bg-surface-2',
-                      ]}
-                    />
-                  )}
-                </li>
-              );
-            })
-          }
+          {metricSlots.map((metric, metricIndex) => {
+            const isHighlight = metricIndex === 2;
+            return (
+              <li class:list={['rounded-media border p-4 text-sm', isHighlight ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-muted']}>
+                <strong class:list={['mb-2 block font-display text-2xl leading-none font-bold', isHighlight ? 'text-on-accent' : metric ? 'text-fg' : 'text-muted']}>
+                  {metric?.value || '—'}
+                </strong>
+                {metric?.label ? (
+                  <span>{pick(metric.label, lang)}</span>
+                ) : (
+                  <span aria-hidden="true" class:list={['block h-3.5 w-2/3 rounded-field', isHighlight ? 'bg-on-accent/20' : 'bg-surface-2']} />
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
 
-    {
-      moreProjects.length > 0 && (
-        <section aria-labelledby="more-works-heading" class="mt-7 border-t border-line pt-5 xl:mt-8">
-          <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <h2
-              id="more-works-heading"
-              class="min-w-0 font-display text-more-works leading-hero font-extrabold tracking-hero text-muted/80 uppercase"
-            >
-              {t(lang, 'detail.moreWorksHeading')}
-            </h2>
-            <Button href={localePath('/works', lang)} variant="ghost" size="sm" class="shrink-0">
-              {t(lang, 'detail.seeAllLabel')}
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M7 17 17 7M8 7h9v9" />
-              </svg>
-            </Button>
-          </div>
+    {moreProjects.length > 0 && (
+      <section aria-labelledby="more-works-heading" class="mt-7 border-t border-line pt-5 xl:mt-8">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="more-works-heading" class="min-w-0 font-display text-more-works leading-hero font-extrabold tracking-hero text-muted/80 uppercase">
+            {t(lang, 'detail.moreWorksHeading')}
+          </h2>
+          <Button href={localePath('/works', lang)} variant="ghost" size="sm" class="shrink-0">
+            {t(lang, 'detail.seeAllLabel')}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+          </Button>
+        </div>
 
-          <ul class="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {moreProjects.map((item, moreIndex) => {
-              const itemAngle = `${120 + (((index + moreIndex + 1) * 23) % 60)}deg`;
-              const itemMeta = item.categories[0] || t(lang, `works.filter.${item.type}`);
-              return (
-                <li>
-                  <a
-                    href={localePath(`/works/${item.slug}`, lang)}
-                    class="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
-                  >
-                    <div class="aspect-[5/3] overflow-hidden rounded-media border border-line bg-surface">
-                      {item.cover ? (
-                        <Image
-                          src={item.cover}
-                          alt=""
-                          widths={[480, 960]}
-                          sizes="(min-width: 768px) 50vw, 100vw"
-                          class="size-full object-cover motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-motion [@media(hover:hover)]:group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div
-                          aria-hidden="true"
-                          style={`--tile-angle:${itemAngle}`}
-                          class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))] motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-motion [@media(hover:hover)]:group-hover:scale-[1.03]"
-                        />
-                      )}
-                    </div>
-                    <div class="flex items-center justify-between gap-3 px-1 pt-3 text-base">
-                      <strong class="font-sans font-semibold text-fg">{item.shortName}</strong>
-                      <span class="text-muted">{itemMeta}</span>
-                    </div>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )
-    }
+        <ul class="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {moreProjects.map((item, moreIndex) => {
+            const itemAngle = `${120 + (((index + moreIndex + 1) * 23) % 60)}deg`;
+            const itemMeta = item.categories[0] || t(lang, `works.filter.${item.type}`);
+            return (
+              <li>
+                <a href={localePath(`/works/${item.slug}`, lang)} class="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">
+                  <div class="aspect-[5/3] overflow-hidden rounded-media border border-line bg-surface">
+                    {item.cover ? (
+                      <Image src={item.cover} alt="" widths={[480, 960]} sizes="(min-width: 768px) 50vw, 100vw" class="size-full object-cover motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-motion [@media(hover:hover)]:group-hover:scale-[1.03]" />
+                    ) : (
+                      <div aria-hidden="true" style={`--tile-angle:${itemAngle}`} class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))] motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-motion [@media(hover:hover)]:group-hover:scale-[1.03]" />
+                    )}
+                  </div>
+                  <div class="flex items-center justify-between gap-3 px-1 pt-3 text-base">
+                    <strong class="font-sans font-semibold text-fg">{item.shortName}</strong>
+                    <span class="text-muted">{itemMeta}</span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
   </article>
 </BaseLayout>
 

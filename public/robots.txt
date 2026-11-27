@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+# TODO(owner): uncomment Sitemap line once production domain is set in astro.config.mjs
+# Sitemap: https://<your-domain>/sitemap-index.xml

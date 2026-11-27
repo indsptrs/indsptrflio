@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  // TODO(owner): add `site: 'https://<your-domain>'` once the production domain is confirmed.
   output: 'static',
   trailingSlash: 'never',
   i18n: {
@@ -16,5 +17,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Keep client scripts as external files so CSP `script-src 'self'` passes without inline hashes.
+      assetsInlineLimit: 0,
+    },
   },
 });

@@ -12,7 +12,8 @@
     "preview": "astro preview",
     "lint": "node --check scripts/check-data.mjs astro.config.mjs",
     "check:data": "node scripts/check-data.mjs",
-    "check:data:strict": "node scripts/check-data.mjs --strict"
+    "check:data:strict": "node scripts/check-data.mjs --strict",
+    "test:contact": "node scripts/test-contact.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.0.0",

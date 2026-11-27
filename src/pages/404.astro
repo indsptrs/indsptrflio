@@ -1,26 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Eyebrow from '../components/ui/Eyebrow.astro';
-import Button from '../components/ui/Button.astro';
+import NotFoundView from '../views/NotFoundView.astro';
 ---
 
-<BaseLayout title="404 — INDRA." description="The page you requested could not be found.">
-  <section aria-labelledby="not-found-heading" class="mx-auto max-w-content px-gutter pt-8 pb-7 xl:pt-page-top-xl">
-    <div class="mb-4">
-      <Eyebrow>404</Eyebrow>
-    </div>
-    <h1
-      id="not-found-heading"
-      class="max-w-[14ch] font-display text-3xl leading-hero font-extrabold tracking-hero text-balance text-fg"
-    >
-      Page not <span class="text-accent-text">found.</span>
-    </h1>
-    <p class="mt-4 max-w-[46ch] text-lg text-muted">
-      The link may be outdated or moved. Explore selected work or return home.
-    </p>
-    <div class="mt-5 flex flex-wrap gap-3">
-      <Button href="/">Back to Home</Button>
-      <Button href="/works" variant="ghost">Explore Works</Button>
-    </div>
-  </section>
-</BaseLayout>
+<NotFoundView lang="en" />
