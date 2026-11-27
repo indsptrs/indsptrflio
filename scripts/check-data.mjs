@@ -1,7 +1,7 @@
 /**
  * check-data.mjs
  * Build-time data and content integrity check (ARCHITECTURE.md Section 04).
- * Prints warnings in development; fails when run with --strict.
+ * Prints a missing-field table per project as warnings in development; fails when run with --strict.
  */
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -9,9 +9,11 @@ import { resolve } from 'node:path';
 const isStrict = process.argv.includes('--strict');
 const errors = [];
 const warnings = [];
+const missingTable = [];
 
 const FEATURED_COUNT = 4;
 const MAX_CATEGORIES = 3;
+const MAX_METRICS = 3;
 const PROJECT_TYPES = ['project', 'case-study', 'exploration'];
 const FORBIDDEN_WORDS = /\b(tbd|lorem|placeholder|todo)\b/i;
 
@@ -44,21 +46,36 @@ function checkProjects({ projects, PROJECT_CATEGORIES }) {
     if (!project.type) errors.push(`${name}: missing type.`);
     else if (!PROJECT_TYPES.includes(project.type)) errors.push(`${name}: type must be one of ${PROJECT_TYPES.join(', ')}.`);
 
-    if (!Array.isArray(project.categories) || project.categories.length === 0) {
-      warnings.push(`${name}: missing categories.`);
-    } else {
+    if (Array.isArray(project.categories)) {
       if (project.categories.length > MAX_CATEGORIES) errors.push(`${name}: more than ${MAX_CATEGORIES} categories.`);
       project.categories.forEach((category) => {
         if (!PROJECT_CATEGORIES.includes(category)) errors.push(`${name}: unknown category "${category}".`);
       });
     }
 
-    ['summary', 'result', 'year', 'platform', 'cover', 'og'].forEach((field) => {
-      if (!project[field]) warnings.push(`${name}: missing ${field}.`);
-    });
-    ['tools', 'chapters'].forEach((field) => {
-      if (!Array.isArray(project[field]) || project[field].length === 0) warnings.push(`${name}: missing ${field}.`);
-    });
+    if (Array.isArray(project.results?.metrics) && project.results.metrics.length > MAX_METRICS) {
+      errors.push(`${name}: results.metrics has more than ${MAX_METRICS} items.`);
+    }
+
+    const checks = [
+      ['summary', Boolean(project.summary)],
+      ['year', Boolean(project.year)],
+      ['timeline', Boolean(project.timeline || project.duration)],
+      ['services', (Array.isArray(project.services) && project.services.length > 0) || (Array.isArray(project.categories) && project.categories.length > 0)],
+      ['liveUrl', Boolean(project.liveUrl)],
+      ['hero', Boolean(project.hero?.src || project.cover)],
+      ['brand', Boolean(project.brand?.logo || project.brand?.colors?.length || project.brand?.fonts?.length)],
+      ['challenge', Boolean(project.challenge?.headline || project.challenge?.text)],
+      ['solution', Boolean(project.solution?.headline || project.solution?.text)],
+      ['resultImage', Boolean(project.resultImage)],
+      ['results', Boolean(project.results?.headline || project.results?.text || project.results?.metrics?.length)],
+    ];
+
+    const missing = checks.filter(([, present]) => !present).map(([field]) => field);
+    if (missing.length > 0) {
+      missingTable.push({ project: name, missing: missing.join(', ') });
+      warnings.push(`${name}: missing ${missing.join(', ')}.`);
+    }
   });
 
   const featuredCount = projects.filter((project) => project.featured).length;
@@ -105,14 +122,17 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-if (warnings.length > 0) {
-  if (isStrict) {
-    console.error(`Data check failed in strict mode with ${warnings.length} warning(s):`);
-    warnings.forEach((message) => console.error(` - ${message}`));
-    process.exit(1);
-  }
-  console.warn(`Data check warnings (${warnings.length}):`);
-  warnings.forEach((message) => console.warn(` - ${message}`));
+if (missingTable.length > 0) {
+  console.warn(`Missing case-study fields (${missingTable.length} project(s)):`);
+  const padWidth = Math.max(...missingTable.map((row) => row.project.length), 7);
+  console.warn(`${'project'.padEnd(padWidth)} | missing`);
+  console.warn(`${'-'.repeat(padWidth)}-+-${'-'.repeat(40)}`);
+  missingTable.forEach((row) => console.warn(`${row.project.padEnd(padWidth)} | ${row.missing}`));
+}
+
+if (warnings.length > 0 && isStrict) {
+  console.error(`Data check failed in strict mode with ${warnings.length} warning(s).`);
+  process.exit(1);
 }
 
 console.log(`Data check passed${isStrict ? ' (strict mode)' : ''}.`);

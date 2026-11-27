@@ -13,12 +13,12 @@ const cursorPosClasses = ['hero-cursor-1', 'hero-cursor-2', 'hero-cursor-3', 'he
 
 <section
   data-hero
-  class="hero-bg sticky top-0 grid h-hero-h min-h-hero-min place-items-center overflow-hidden text-center after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-fg/85 after:content-['']"
+  class="hero-bg sticky top-0 grid min-h-[max(var(--spacing-hero-h),var(--spacing-hero-min))] place-items-center overflow-hidden text-center after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-fg/85 after:content-['']"
 >
   <div aria-hidden="true" class="hero-dot-grid pointer-events-none absolute inset-0" />
 
-  <div data-hero-content class="relative z-10 max-w-hero px-4 pt-18 will-change-[transform,opacity]">
-    <span class="hero-fade inline-flex items-center gap-3 rounded-pill border border-line bg-surface/85 py-1.5 pr-4 pl-1.5 text-base text-muted">
+  <div data-hero-content class="relative z-10 max-w-hero px-4 pt-18 pb-6 will-change-[transform,opacity]">
+    <span class="hero-fade inline-flex items-center gap-3 rounded-pill border border-line bg-surface/85 py-1.5 pr-4 pl-1.5 text-sm text-muted sm:text-base">
       <span class="grid size-5 shrink-0 place-items-center rounded-pill bg-accent font-display text-xs font-extrabold text-on-accent">
         {hero.greeting.initials}
       </span>

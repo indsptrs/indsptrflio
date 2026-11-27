@@ -122,7 +122,10 @@
   --columns-contact: 1.5fr 1fr;
   --columns-detail-head: 1.3fr 1fr;
   --columns-detail-row: 1fr 2fr;
+  --columns-journey-md: 150px 1fr minmax(0, 180px) 44px;
+  --columns-journey-plain-md: 150px 1fr minmax(0, 180px);
   --columns-journey: 200px 1fr minmax(0, 260px) 44px;
+  --columns-journey-plain: 200px 1fr minmax(0, 260px);
   --columns-wall: 1fr 1.8fr 1fr;
   --wall-scale-start: 1.35;
   --wall-offset-mid: -55px;
@@ -223,7 +226,7 @@
   --text-journey-role: clamp(1.25rem, 2.4vw, 1.625rem);
   --text-detail-title: clamp(2.5rem, 6.4vw, 5rem);
   --text-detail-key: clamp(1.5rem, 3vw, 2rem);
-  --text-more-works: clamp(2.75rem, 9vw, 6.5rem);
+  --text-more-works: clamp(2.125rem, 9vw, 6.5rem);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -239,7 +242,7 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100svh;
   background-color: var(--ink);
   color: var(--fg);
   font-size: 17px;

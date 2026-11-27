@@ -25,7 +25,7 @@ const staggerClasses = [
   aria-modal="true"
   data-mobile-menu
   class:list={[
-    'group/menu fixed inset-0 z-25 overflow-auto bg-ink px-gutter pb-6 pt-[calc(env(safe-area-inset-top,0px)+var(--menu-top))] md:hidden',
+    'group/menu fixed inset-0 z-25 overflow-auto bg-ink pb-6 pt-[calc(env(safe-area-inset-top,0px)+var(--menu-top))] pr-[max(var(--gx),env(safe-area-inset-right,0px))] pl-[max(var(--gx),env(safe-area-inset-left,0px))] md:hidden',
     'invisible opacity-0 motion-safe:[clip-path:inset(0_0_100%_0)]',
     'data-open:visible data-open:opacity-100 data-open:motion-safe:[clip-path:inset(0)]',
     'motion-safe:transition-[clip-path,opacity,visibility] motion-safe:duration-600 motion-safe:ease-motion',

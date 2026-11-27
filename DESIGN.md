@@ -167,7 +167,7 @@ Heading rules: h1 800, h2 700, h3 700; line-height 1.05, tracking -0.03em, `text
 - Same project data as the landing Selected Works; no sticky stacking; cards use the normal reveal motion. Hover: the image scales to 1.03 inside its frame (transform only); touch has no hover dependence.
 
 ### Case Study (`/works/<slug>`)
-- Source: the owner's detail template inside his new layout file `docs/reference/indra-layout.html` (26 Nov). It replaces the earlier split-screen idea; there is no sticky chapter panel. Every block below renders only when its data exists; nothing is invented and no placeholder text ships.
+- Source: the owner's detail template inside his new layout file `docs/reference/indra-layout.html` (26 Nov). It replaces the earlier split-screen idea; there is no sticky chapter panel. Every block below always renders (see Empty-data rule below); missing data shows neutral placeholders and nothing is invented.
 - Top row: "← All work" link (muted, to `/works`) left, "NN / NN" project counter right.
 - Header: two columns from 1024 px (about 61.8 / 38.2), one column below. Left: the project name as the page `h1` (`font-display` 800, `clamp(2.5rem, 6.4vw, 5rem)`) with a final `accent-text` dot, tag chips (UI/UX, Web Design, project type), and the short `summary` (muted, about 30 characters wide measure 60 to 75 for long text). Right: a definition list with 1 px `line` rules: (YEAR), (TIMELINE), (SERVICES), (LIVE: "Visit site" link in `accent-text`, only when `liveUrl` exists). Labels muted small caps; values `fg` 500.
 - Hero image: 16:9, `radius-media`, centred, directly under the header; scroll-linked unwrap (`clip-path` + scale, guarded) like the portrait.

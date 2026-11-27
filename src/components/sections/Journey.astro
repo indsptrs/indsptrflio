@@ -32,8 +32,8 @@ const rowHoverBg = [
         const href = full ? entry.url || null : aboutHref;
         const isExternal = full && Boolean(entry.url);
         const gridCols = href
-          ? 'grid-cols-[1fr_44px] md:grid-cols-(--columns-journey)'
-          : 'grid-cols-1 md:grid-cols-[200px_1fr_minmax(0,260px)]';
+          ? 'grid-cols-[1fr_44px] md:grid-cols-(--columns-journey-md) lg:grid-cols-(--columns-journey)'
+          : 'grid-cols-1 md:grid-cols-(--columns-journey-plain-md) lg:grid-cols-(--columns-journey-plain)';
         const period = pick(entry.period, lang);
         const role = pick(entry.role, lang);
         const org = pick(entry.organization, lang);
