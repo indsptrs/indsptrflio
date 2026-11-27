@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ui/ProjectCard.astro';
+import { site } from '../data/site.js';
+import { projects } from '../data/projects.js';
+import { t } from '../i18n/ui.js';
+
+const { lang = 'en' } = Astro.props;
+const { works } = site;
+const activeTypes = new Set(projects.map((project) => project.type));
+const visibleFilters = works.filters.filter((filter) => filter.value === 'all' || activeTypes.has(filter.value));
+const hrefPrefix = lang === 'id' ? '/id' : '';
+---
+
+<BaseLayout lang={lang} title={t(lang, 'works.title')} description={works.description || undefined}>
+  <section aria-labelledby="works-heading" class="mx-auto max-w-content px-gutter pt-8 xl:pt-page-top-xl">
+    <h1 id="works-heading" class="font-display text-3xl leading-hero font-extrabold tracking-hero text-balance">
+      {t(lang, 'works.headingLead')}<span class="text-accent-text">{t(lang, 'works.headingAccent')}</span>
+    </h1>
+
+    <div class="my-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div
+        role="group"
+        aria-label={t(lang, 'works.headingLead') + t(lang, 'works.headingAccent')}
+        data-works-filters
+        class="flex flex-wrap items-center gap-3"
+      >
+        {
+          visibleFilters.map((filter) => (
+            <button
+              type="button"
+              data-filter={filter.value}
+              aria-pressed={filter.value === 'all' ? 'true' : 'false'}
+              class="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-pill border border-line-strong bg-transparent px-4 font-sans text-sm font-semibold text-fg hover:border-accent-text aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-ink motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+            >
+              {t(lang, `works.filter.${filter.value}`)}
+            </button>
+          ))
+        }
+      </div>
+      {works.description && <p class="max-w-md text-sm text-muted md:text-right">{works.description}</p>}
+    </div>
+
+    <p data-works-count aria-live="polite" class="sr-only"></p>
+
+    <ul data-works-grid class="grid grid-cols-1 gap-3 md:grid-cols-2">
+      {projects.map((project, index) => <ProjectCard variant="works" project={project} index={index} hrefPrefix={hrefPrefix} />)}
+    </ul>
+  </section>
+</BaseLayout>
+
+<script>
+  import { init } from '../scripts/works-filter.js';
+  init();
+</script>

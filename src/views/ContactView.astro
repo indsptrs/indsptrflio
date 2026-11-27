@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import { site, CONTACT_INTERESTS } from '../data/site.js';
+import { t } from '../i18n/ui.js';
+
+const { lang = 'en' } = Astro.props;
+const defaultInterest = site.contactForm.fields.interest.defaultValue;
+const linkedin = site.socials.find((social) => social.label === 'LinkedIn');
+
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text';
+const fieldClass = [
+  'min-h-13 w-full rounded-field border border-line-strong bg-surface px-4 py-3 font-sans text-base text-fg caret-accent-text placeholder:text-muted',
+  'motion-safe:transition-colors hover:border-muted focus:border-accent-text focus:bg-surface-2 focus:outline-2 focus:outline-offset-2 focus:outline-accent-text',
+  'aria-invalid:border-fg',
+].join(' ');
+const labelClass = 'font-sans text-sm font-semibold text-fg';
+const errorClass = 'flex items-center gap-2 text-sm text-fg';
+---
+
+<BaseLayout lang={lang} title={t(lang, 'contact.title')} hideFooterCta>
+  <section aria-labelledby="contact-heading" class="mx-auto max-w-content px-gutter pt-8 xl:pt-page-top-xl">
+    <div>
+      <div class="mb-4">
+        <Eyebrow>{t(lang, 'contact.eyebrow')}</Eyebrow>
+      </div>
+      <h1
+        id="contact-heading"
+        class="max-w-[13ch] font-display text-3xl leading-hero font-extrabold tracking-hero text-balance"
+      >
+        {t(lang, 'contact.headingLead')}<span class="text-accent-text">{t(lang, 'contact.headingAccent')}</span>
+      </h1>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-(--columns-contact) lg:items-start">
+      <form novalidate data-contact-form class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="flex flex-col gap-2">
+            <label for="contact-name" class={labelClass}>{t(lang, 'contact.nameLabel')}</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              maxlength="100"
+              placeholder={t(lang, 'contact.namePlaceholder')}
+              aria-required="true"
+              aria-describedby="contact-name-error"
+              class={fieldClass}
+            />
+            <p id="contact-name-error" hidden class={errorClass}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+              <span>{t(lang, 'contact.nameError')}</span>
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label for="contact-email" class={labelClass}>{t(lang, 'contact.emailLabel')}</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="200"
+              placeholder={t(lang, 'contact.emailPlaceholder')}
+              aria-required="true"
+              aria-describedby="contact-email-error"
+              class={fieldClass}
+            />
+            <p id="contact-email-error" hidden class={errorClass}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+              <span>{t(lang, 'contact.emailError')}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="contact-interest" class={labelClass}>{t(lang, 'contact.interestLabel')}</label>
+          <select id="contact-interest" name="interest" class={fieldClass}>
+            {
+              CONTACT_INTERESTS.map((option) => (
+                <option value={option} selected={option === defaultInterest}>
+                  {t(lang, `contact.interest.${option}`)}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="contact-message" class={labelClass}>{t(lang, 'contact.messageLabel')}</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="5"
+            maxlength="2000"
+            placeholder={t(lang, 'contact.messagePlaceholder')}
+            aria-required="true"
+            aria-describedby="contact-message-error"
+            class={`${fieldClass} min-h-40 resize-y`}
+          ></textarea>
+          <p id="contact-message-error" hidden class={errorClass}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+            <span>{t(lang, 'contact.messageError')}</span>
+          </p>
+        </div>
+
+        <!-- Honeypot: hidden from people and screen readers, must stay empty -->
+        <div class="sr-only" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            data-contact-submit
+            data-sending-label={t(lang, 'contact.sending')}
+            class={`inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-accent px-4 font-sans text-base font-semibold text-on-accent disabled:opacity-60 motion-safe:transition-transform motion-safe:duration-350 motion-safe:ease-motion [@media(hover:hover)]:hover:-translate-y-0.5 md:w-auto ${focusRing}`}
+          >
+            {t(lang, 'contact.submit')}
+          </button>
+        </div>
+
+        <p data-contact-success role="status" tabindex="-1" hidden class={`${errorClass} ${focusRing}`}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+          <span>{t(lang, 'contact.success')}</span>
+        </p>
+
+        <div
+          data-contact-error
+          data-error-default={t(lang, 'contact.error')}
+          data-error-rate-limited={t(lang, 'contact.rateLimited')}
+          role="alert"
+          hidden
+          class="flex flex-wrap items-center gap-3 text-sm text-fg"
+        >
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
+            <span data-contact-error-text>{t(lang, 'contact.error')}</span>
+          </span>
+          <button type="button" data-contact-retry class={`inline-flex min-h-11 cursor-pointer items-center rounded-pill border border-line-strong px-4 font-sans text-sm font-semibold text-fg hover:bg-surface-2 ${focusRing}`}>
+            {t(lang, 'contact.retry')}
+          </button>
+          {
+            linkedin && (
+              <a href={linkedin.url} target="_blank" rel="noopener noreferrer" class={`inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-fg ${focusRing}`}>
+                {linkedin.label}
+              </a>
+            )
+          }
+        </div>
+      </form>
+
+      <aside aria-labelledby="stay-connected-heading" class="rounded-panel bg-accent p-5 text-on-accent">
+        <h2 id="stay-connected-heading" class="mb-4 font-display text-xl leading-hero font-bold tracking-hero">
+          {t(lang, 'contact.stayConnected')}
+        </h2>
+        <ul class="divide-y divide-on-accent/20 border-t border-on-accent/20">
+          {
+            site.socials.map((social) => (
+              <li>
+                <a
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group flex min-h-11 items-center justify-between py-3 font-sans font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-accent"
+                >
+                  <span class="motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-motion [@media(hover:hover)]:group-hover:translate-x-2">
+                    {social.label}
+                  </span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    class="motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-motion [@media(hover:hover)]:group-hover:translate-x-0.75 [@media(hover:hover)]:group-hover:-translate-y-0.75"
+                  >
+                    <path d="M7 17 17 7M8 7h9v9" />
+                  </svg>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { init } from '../scripts/contact-form.js';
+  init();
+</script>

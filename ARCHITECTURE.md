@@ -168,7 +168,7 @@ Repository hygiene:
 
 **HTTP headers** (in `vercel.json`):
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` with camera, microphone and geolocation disabled.
-- Content-Security-Policy: start as `Content-Security-Policy-Report-Only` (self for scripts, styles, fonts, images, connect; hash for the theme script), check the browser console on the preview deploy, then enforce. Do not enforce on release day without testing on the preview URL.
+- Content-Security-Policy: start as `Content-Security-Policy-Report-Only` (self for scripts, styles, fonts, images, connect; no inline scripts exist, so no hash or `unsafe-inline` is needed for scripts), check the browser console on the preview deploy, then enforce. Do not enforce on release day without testing on the preview URL.
 
 **Privacy**
 - Owner's email, phone and home address never appear in HTML, data files or images.

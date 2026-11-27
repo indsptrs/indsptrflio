@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import ArtWall from '../components/sections/ArtWall.astro';
+import AboutPreview from '../components/sections/AboutPreview.astro';
+import SelectedWorks from '../components/sections/SelectedWorks.astro';
+import Journey from '../components/sections/Journey.astro';
+
+const { lang = 'en' } = Astro.props;
+---
+
+<BaseLayout lang={lang} title="INDRA.">
+  <Hero lang={lang} />
+  <div class="relative z-5 bg-ink">
+    <ArtWall />
+    <AboutPreview lang={lang} />
+    <SelectedWorks lang={lang} />
+    <Journey lang={lang} />
+  </div>
+</BaseLayout>

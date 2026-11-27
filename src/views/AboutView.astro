@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import Journey from '../components/sections/Journey.astro';
+import { site } from '../data/site.js';
+import { t } from '../i18n/ui.js';
+
+const { lang = 'en' } = Astro.props;
+const copy = site.aboutPreview;
+const { about, process } = site;
+const bodyText = t(lang, 'about.body');
+const firstSentence = `${bodyText.split('. ')[0]}.`;
+const description = about.description || firstSentence;
+
+const portraitModules = import.meta.glob('../assets/images/about/portrait.{jpg,jpeg,png,webp}', { eager: true });
+const portrait = Object.values(portraitModules)[0]?.default;
+const portraitInitials = site.name.slice(0, 2);
+---
+
+<BaseLayout lang={lang} title={t(lang, 'about.title')} description={description}>
+  <section aria-labelledby="about-heading" class="mx-auto max-w-content px-gutter pt-8 xl:pt-page-top-xl">
+    <div class="flex flex-col items-stretch md:grid md:grid-cols-(--columns-about-page) md:items-center md:gap-6 xl:gap-7">
+      <div class="contents md:block">
+        <div class="order-1 mb-4 md:order-none">
+          <Eyebrow>{t(lang, 'about.eyebrow')}</Eyebrow>
+        </div>
+
+        <h1
+          id="about-heading"
+          class="order-3 font-display text-3xl leading-hero font-extrabold tracking-hero text-balance md:order-none"
+        >
+          {t(lang, 'about.headingLead')}<span class="text-accent-text">{t(lang, 'about.headingAccent')}</span>{t(lang, 'about.headingTail')}
+        </h1>
+
+        <p class="order-4 mt-4 mb-5 max-w-[68ch] text-lg text-muted md:order-none">
+          {bodyText}
+        </p>
+
+        <ul class="order-5 flex flex-wrap gap-2 md:order-none">
+          {
+            copy.skills.map((skill) => (
+              <li class="whitespace-nowrap rounded-pill border border-line bg-surface px-3.5 py-1.5 text-sm text-muted">
+                {t(lang, `skill.${skill}`)}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div
+        class="portrait-unwrap order-2 mb-5 relative grid aspect-tall w-full max-w-portrait-sm place-items-center overflow-hidden rounded-portrait border border-line bg-surface md:order-none md:mb-0 md:max-w-none"
+      >
+        {
+          portrait ? (
+            <Image
+              src={portrait}
+              alt={copy.portraitAlt}
+              widths={[480, 960]}
+              sizes="(min-width: 768px) 400px, 340px"
+              loading="eager"
+              fetchpriority="high"
+              class="absolute inset-0 size-full object-cover"
+            />
+          ) : (
+            <span aria-hidden="true" class="font-display text-3xl font-extrabold tracking-hero text-muted/80">
+              {portraitInitials}
+            </span>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="process-heading" class="mx-auto max-w-content px-gutter pt-7 xl:pt-8">
+    <header class="flex flex-col items-center text-center">
+      <div class="mb-4">
+        <Eyebrow>{t(lang, 'about.processEyebrow')}</Eyebrow>
+      </div>
+      <h2 id="process-heading" class="font-display text-2xl leading-hero font-bold tracking-hero text-balance">
+        {t(lang, 'about.processHeadingLead')}<span class="text-accent-text">{t(lang, 'about.processHeadingAccent')}</span>
+      </h2>
+    </header>
+
+    <ol class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+      {
+        process.map((_, index) => (
+          <li data-reveal={String(index)}>
+            <article class="h-full rounded-media border border-line bg-surface p-5 motion-safe:transition-colors motion-safe:duration-300 hover:border-accent-text">
+              <div class="mb-4 flex items-center gap-3 font-sans text-xs font-semibold text-accent-text">
+                <span class="shrink-0">{String(index + 1).padStart(2, '0')}.</span>
+                <span aria-hidden="true" class="flex-1 border-t border-dashed border-line-strong" />
+              </div>
+              <h3 class="mb-2 font-display text-xl leading-hero font-bold tracking-hero text-fg">
+                {t(lang, `process.${index}.title`)}
+              </h3>
+              <p class="text-base text-muted">{t(lang, `process.${index}.text`)}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <Journey lang={lang} full />
+</BaseLayout>

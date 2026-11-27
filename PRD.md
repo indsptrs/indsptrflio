@@ -131,7 +131,7 @@ The Selected Works section on the landing page (CF-4) is separate from these pag
 
 **CF-6 Case Study**
 - [ ] The page follows the owner's detail template (DESIGN.md "Case Study"): header with name, tags, summary and a meta list (year, timeline, services, live link), 16:9 hero image, optional brand boxes, Challenges, Solutions, optional result image, Results with up to three measured metrics, More works.
-- [ ] Every block without data is not rendered; no placeholder text ships.
+- [ ] Every template block always renders (26–27 Nov owner decision, so the page matches his layout file); missing data shows neutral placeholders only (dummy tile, skeleton bars, em dash "—" in meta rows); no invented text ships; `check:data` lists the missing fields per project.
 - [ ] Reading width 60–75 characters; images keep consistent ratios; phone is a single column with no horizontal scroll.
 - [ ] No "TBD" or placeholder text and no repeated cover image across projects in production.
 - [ ] A "Next project" card closes the page.

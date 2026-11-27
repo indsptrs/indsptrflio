@@ -1,0 +1,15 @@
+---
+import WorkDetailView from '../../views/WorkDetailView.astro';
+import { projects } from '../../data/projects.js';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, index },
+  }));
+}
+
+const { project, index } = Astro.props;
+---
+
+<WorkDetailView lang="en" project={project} index={index} />

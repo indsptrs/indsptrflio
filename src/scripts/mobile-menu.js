@@ -12,7 +12,9 @@ export function init() {
 
   function setOpen(open) {
     button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    const openLabel = button.dataset.labelOpen || 'Open menu';
+    const closeLabel = button.dataset.labelClose || 'Close menu';
+    button.setAttribute('aria-label', open ? closeLabel : openLabel);
     panel.toggleAttribute('data-open', open);
     inertTargets.forEach((el) => {
       el.inert = open;

@@ -1,14 +1,21 @@
 ---
 import Button from '../ui/Button.astro';
 import { site } from '../../data/site.js';
+import { localePath, stripLocale, t } from '../../i18n/ui.js';
 
-const { hideCta = false } = Astro.props;
+const { lang = 'en', hideCta = false } = Astro.props;
 const { footer } = site;
 const year = new Date().getFullYear();
 
-const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const currentPath = stripLocale(Astro.url.pathname);
 const isCurrent = (href) => currentPath === href || currentPath.startsWith(`${href}/`);
 const showCta = !hideCta && currentPath !== '/contact';
+
+const footerLinks = [
+  { key: 'nav.works', href: '/works' },
+  { key: 'nav.about', href: '/about' },
+  { key: 'nav.contact', href: '/contact' },
+];
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text';
@@ -27,12 +34,12 @@ const focusRing =
             id="footer-cta-heading"
             class="footer-stage-heading font-display text-3xl leading-hero font-extrabold tracking-hero text-balance"
           >
-            <span class="block text-fg">{footer.ctaLead}</span>
-            <span class="block text-accent-text">{footer.ctaAccent}</span>
+            <span class="block text-fg">{t(lang, 'footer.ctaLead')}</span>
+            <span class="block text-accent-text">{t(lang, 'footer.ctaAccent')}</span>
           </h2>
           <div class="mt-5 flex justify-center">
-            <Button href={footer.ctaHref}>
-              {footer.ctaLabel}
+            <Button href={localePath(footer.ctaHref, lang)}>
+              {t(lang, 'footer.ctaLabel')}
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -62,10 +69,10 @@ const focusRing =
         <nav aria-label="Footer">
           <ul class="flex flex-wrap items-center gap-x-5 gap-y-1">
             {
-              footer.links.map((item) => (
+              footerLinks.map((item) => (
                 <li>
                   <a
-                    href={item.href}
+                    href={localePath(item.href, lang)}
                     aria-current={isCurrent(item.href) ? 'page' : undefined}
                     class:list={[
                       'relative inline-flex min-h-11 items-center text-muted hover:text-fg aria-[current=page]:text-fg motion-safe:transition-colors',
@@ -73,7 +80,7 @@ const focusRing =
                       focusRing,
                     ]}
                   >
-                    {item.label}
+                    {t(lang, item.key)}
                   </a>
                 </li>
               ))
@@ -84,7 +91,7 @@ const focusRing =
         <button
           type="button"
           data-back-to-top
-          aria-label="Back to top"
+          aria-label={t(lang, 'a11y.backToTop')}
           class:list={[
             'inline-flex size-11 cursor-pointer items-center justify-center rounded-pill border border-line-strong text-fg',
             'motion-safe:transition-[transform,background-color,color,border-color] motion-safe:duration-400 motion-safe:ease-motion',

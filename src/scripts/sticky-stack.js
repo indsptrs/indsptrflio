@@ -1,7 +1,7 @@
 import { register } from './scroll-loop.js';
 
-const SCALE_PER_LEVEL = 0.96;
-const DIM_PER_LEVEL = 0.1;
+const SCALE_STEP = 0.03;
+const DIM_STEP = 0.1;
 const DIM_MAX = 0.3;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -18,33 +18,37 @@ export function init() {
   const pointerQuery = matchMedia('(hover: hover) and (pointer: fine)');
 
   let unregister = null;
-  let strip = 0;
-  let stackTop = 0;
+  let strip = 64;
+  let stackTop = 80;
 
   function readStackMetrics() {
     const styles = getComputedStyle(document.documentElement);
-    strip = parseFloat(styles.getPropertyValue('--stack-strip')) || 0;
-    stackTop = parseFloat(styles.getPropertyValue('--stack-top')) || 0;
+    strip = parseFloat(styles.getPropertyValue('--stack-strip')) || 64;
+    stackTop = parseFloat(styles.getPropertyValue('--stack-top')) || 80;
   }
 
-  // How far card j has slid over the cards before it (0 to 1), then summed per covered card.
+  // Reference stk(): for each card i, sum how far subsequent cards j have covered it.
+  // Replaces reference filter: blur/brightness with opacity overlay (--stack-dim) per motion rule.
   const task = {
     read() {
-      return cards.map((card, index) => ({
-        top: card.getBoundingClientRect().top,
-        height: card.offsetHeight,
-        pinnedTop: stackTop + index * strip,
-      }));
+      const vh = window.innerHeight || 1;
+      return {
+        vh,
+        tops: cards.map((card, index) => ({
+          top: card.getBoundingClientRect().top,
+          pinnedTop: stackTop + index * strip,
+        })),
+      };
     },
-    write(measures) {
-      const progress = measures.map(({ top, height, pinnedTop }) =>
-        height > 0 ? clamp((height - (top - pinnedTop)) / height, 0, 1) : 0,
-      );
-      cards.forEach((card, index) => {
-        let level = 0;
-        for (let next = index + 1; next < cards.length; next += 1) level += progress[next];
-        card.style.setProperty('--stack-scale', Math.pow(SCALE_PER_LEVEL, level).toFixed(4));
-        card.style.setProperty('--stack-dim', Math.min(DIM_MAX, level * DIM_PER_LEVEL).toFixed(3));
+    write({ vh, tops }) {
+      const ramp = vh * 0.45;
+      cards.forEach((card, i) => {
+        let n = 0;
+        for (let j = i + 1; j < cards.length; j += 1) {
+          n += clamp(1 - (tops[j].top - tops[j].pinnedTop) / ramp, 0, 1);
+        }
+        card.style.setProperty('--stack-scale', (1 - SCALE_STEP * n).toFixed(4));
+        card.style.setProperty('--stack-dim', Math.min(DIM_MAX, n * DIM_STEP).toFixed(3));
       });
     },
   };
@@ -66,7 +70,6 @@ export function init() {
     hidePill();
   }
 
-  // "Open" pill that follows the cursor (transform and opacity only).
   let pointerX = 0;
   let pointerY = 0;
   let isPillQueued = false;

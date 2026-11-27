@@ -1,14 +1,16 @@
 ---
-// Step 1: visual-only language switch (EN active, ID href="#").
-// Step 7 wires real /id/... links.
-const { currentLang = 'en', class: className = '' } = Astro.props;
+import { altPath, t } from '../../i18n/ui.js';
+
+const { lang = 'en', class: className = '' } = Astro.props;
+const enHref = altPath(Astro.url.pathname, 'en');
+const idHref = altPath(Astro.url.pathname, 'id');
 const focusRing =
   'rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text';
 ---
 
 <div
   role="group"
-  aria-label="Language"
+  aria-label={t(lang, 'a11y.language')}
   class:list={[
     'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill border border-line-strong px-4 font-sans text-sm font-semibold text-muted',
     'motion-safe:transition-colors motion-safe:duration-200 hover:border-accent-text',
@@ -16,25 +18,25 @@ const focusRing =
   ]}
 >
   <a
-    href={currentLang === 'en' ? Astro.url.pathname : '#'}
+    href={enHref}
     lang="en"
     hreflang="en"
-    aria-current={currentLang === 'en' ? 'true' : undefined}
+    aria-current={lang === 'en' ? 'true' : undefined}
     class:list={[
       'inline-flex min-h-11 items-center font-bold motion-safe:transition-opacity motion-safe:duration-200',
-      currentLang === 'en' ? 'text-fg opacity-100' : 'text-muted opacity-55 hover:text-fg hover:opacity-100',
+      lang === 'en' ? 'text-fg opacity-100' : 'text-muted opacity-55 hover:text-fg hover:opacity-100',
       focusRing,
     ]}>EN</a
   >
   <span aria-hidden="true" class="text-muted">/</span>
   <a
-    href={currentLang === 'id' ? Astro.url.pathname : '#'}
+    href={idHref}
     lang="id"
     hreflang="id"
-    aria-current={currentLang === 'id' ? 'true' : undefined}
+    aria-current={lang === 'id' ? 'true' : undefined}
     class:list={[
       'inline-flex min-h-11 items-center font-bold motion-safe:transition-opacity motion-safe:duration-200',
-      currentLang === 'id' ? 'text-fg opacity-100' : 'text-muted opacity-55 hover:text-fg hover:opacity-100',
+      lang === 'id' ? 'text-fg opacity-100' : 'text-muted opacity-55 hover:text-fg hover:opacity-100',
       focusRing,
     ]}>ID</a
   >

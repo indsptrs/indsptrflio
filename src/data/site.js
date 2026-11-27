@@ -1,4 +1,4 @@
-export const CONTACT_INTERESTS = ['UI/UX Design', 'Web Design', 'Other'];
+export const CONTACT_INTERESTS = ['UI/UX Design', 'Web Design', 'Mobile App', 'Something else'];
 
 export const site = {
   name: 'INDRA.',
@@ -64,13 +64,32 @@ export const site = {
       { value: 'case-study', label: 'Case Studies' },
       { value: 'exploration', label: 'Explorations' },
     ],
+    typeLabels: {
+      project: 'Projects',
+      'case-study': 'Case Studies',
+      exploration: 'Explorations',
+    },
+    detail: {
+      backLabel: '← All work',
+      yearLabel: '(YEAR)',
+      timelineLabel: '(TIMELINE)',
+      servicesLabel: '(SERVICES)',
+      liveLabel: '(LIVE)',
+      visitSiteLabel: 'Visit site ↗',
+      logoHeading: 'Logo construction',
+      designSystemHeading: 'Design system',
+      challengesHeading: 'Challenges',
+      solutionsHeading: 'Solutions',
+      resultsHeading: 'Results',
+      moreWorksHeading: 'More works',
+      seeAllLabel: 'See all',
+    },
   },
   journey: {
     eyebrow: 'Experience',
-    headingLead: 'My Career ',
-    headingAccent: 'Journey',
-    // TODO(owner): provide the short description shown under the heading. It stays hidden while empty.
-    description: '',
+    headingLead: 'My Growth & ',
+    headingAccent: 'Career Journey',
+    description: 'Five chapters across design, IT, and study.',
     linkLabel: 'View full journey',
     href: '/about',
   },

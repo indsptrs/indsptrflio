@@ -2,7 +2,9 @@
 import { Image } from 'astro:assets';
 import Eyebrow from '../ui/Eyebrow.astro';
 import { site } from '../../data/site.js';
+import { localePath, t } from '../../i18n/ui.js';
 
+const { lang = 'en' } = Astro.props;
 const copy = site.aboutPreview;
 const portraitModules = import.meta.glob('../../assets/images/about/portrait.{jpg,jpeg,png,webp}', { eager: true });
 const portrait = Object.values(portraitModules)[0]?.default;
@@ -33,25 +35,25 @@ const portraitInitials = site.name.slice(0, 2);
 
     <div class="contents md:block">
       <div class="order-1 mb-4 md:order-none">
-        <Eyebrow>{copy.eyebrow}</Eyebrow>
+        <Eyebrow>{t(lang, 'about.eyebrow')}</Eyebrow>
       </div>
 
       <h2
         id="about-preview-heading"
         class="order-3 font-display text-2xl leading-hero font-bold tracking-hero text-balance md:order-none"
       >
-        {copy.headingLead}<span class="text-accent-text">{copy.headingAccent}</span>{copy.headingTail}
+        {t(lang, 'about.headingLead')}<span class="text-accent-text">{t(lang, 'about.headingAccent')}</span>{t(lang, 'about.headingTail')}
       </h2>
 
       <p class="order-4 mt-4 mb-5 max-w-[68ch] text-lg text-muted md:order-none">
-        {copy.body}
+        {t(lang, 'about.body')}
       </p>
 
       <a
-        href={copy.href}
+        href={localePath(copy.href, lang)}
         class="about-pill-btn group/rb order-5 relative isolate inline-flex min-h-12 self-start items-center overflow-hidden rounded-pill border border-line-strong bg-transparent pr-14 pl-4 font-sans text-base font-semibold whitespace-nowrap text-fg motion-safe:transition-[color,border-color] motion-safe:duration-400 hover:border-accent-text hover:text-on-accent focus-visible:border-accent-text focus-visible:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text md:order-none"
       >
-        <span>{copy.linkLabel}</span>
+        <span>{t(lang, 'about.moreLabel')}</span>
         <span
           aria-hidden="true"
           class="absolute top-1.25 right-1.25 bottom-1.25 grid w-9.5 place-items-center rounded-pill bg-fg text-ink motion-safe:transition-[background-color,color] motion-safe:duration-300 group-hover/rb:bg-transparent group-hover/rb:text-on-accent group-focus-visible/rb:bg-transparent group-focus-visible/rb:text-on-accent"
@@ -76,7 +78,7 @@ const portraitInitials = site.name.slice(0, 2);
         {
           copy.skills.map((skill) => (
             <li class="whitespace-nowrap rounded-pill border border-line bg-surface px-3.5 py-1.5 text-sm text-muted">
-              {skill}
+              {t(lang, `skill.${skill}`)}
             </li>
           ))
         }

@@ -1,9 +1,14 @@
 ---
 import LanguageSwitch from './LanguageSwitch.astro';
 import Button from './Button.astro';
-import { site } from '../../data/site.js';
+import { localePath, t } from '../../i18n/ui.js';
 
-const { isCurrent } = Astro.props;
+const { lang = 'en', isCurrent } = Astro.props;
+const navItems = [
+  { key: 'nav.home', href: '/' },
+  { key: 'nav.works', href: '/works' },
+  { key: 'nav.about', href: '/about' },
+];
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text';
 const staggerClasses = [
@@ -16,7 +21,7 @@ const staggerClasses = [
 <div
   id="mobile-menu"
   role="dialog"
-  aria-label="Menu"
+  aria-label={t(lang, 'a11y.menu')}
   aria-modal="true"
   data-mobile-menu
   class:list={[
@@ -27,13 +32,13 @@ const staggerClasses = [
     'motion-reduce:transition-opacity motion-reduce:duration-200',
   ]}
 >
-  <nav aria-label="Mobile">
+  <nav aria-label={t(lang, 'a11y.menu')}>
     <ul class="flex flex-col">
       {
-        site.nav.map((item, index) => (
+        navItems.map((item, index) => (
           <li>
             <a
-              href={item.href}
+              href={localePath(item.href, lang)}
               aria-current={isCurrent(item.href) ? 'page' : undefined}
               class:list={[
                 'block border-b border-line py-4 font-display text-3xl leading-none font-bold tracking-hero text-fg',
@@ -44,7 +49,7 @@ const staggerClasses = [
                 focusRing,
               ]}
             >
-              {item.label}
+              {t(lang, item.key)}
             </a>
           </li>
         ))
@@ -59,7 +64,7 @@ const staggerClasses = [
       'motion-safe:transition-[opacity,transform] motion-safe:duration-500 motion-safe:ease-motion group-data-open/menu:motion-safe:delay-285',
     ]}
   >
-    <Button href="/contact" class="flex-1">{site.contactLabel}</Button>
-    <LanguageSwitch />
+    <Button href={localePath('/contact', lang)} class="flex-1">{t(lang, 'nav.contact')}</Button>
+    <LanguageSwitch lang={lang} />
   </div>
 </div>

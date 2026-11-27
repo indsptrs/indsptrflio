@@ -1,9 +1,11 @@
 ---
 import Button from '../ui/Button.astro';
 import { site } from '../../data/site.js';
+import { localePath, t } from '../../i18n/ui.js';
 
+const { lang = 'en' } = Astro.props;
 const { hero } = site;
-const fullHeadline = hero.headlineLines.join(' ');
+const fullHeadline = t(lang, 'hero.headline');
 const words = fullHeadline.split(/\s+/).filter(Boolean);
 const ariaHeadline = `${fullHeadline}${hero.headlineAccent}`;
 const cursorPosClasses = ['hero-cursor-1', 'hero-cursor-2', 'hero-cursor-3', 'hero-cursor-4'];
@@ -21,7 +23,7 @@ const cursorPosClasses = ['hero-cursor-1', 'hero-cursor-2', 'hero-cursor-3', 'he
         {hero.greeting.initials}
       </span>
       <span>
-        {hero.greeting.prefix}<strong class="font-semibold text-fg">{hero.greeting.name}</strong>{hero.greeting.suffix}
+        {t(lang, 'hero.greetingPrefix')}<strong class="font-semibold text-fg">{hero.greeting.name}</strong>{t(lang, 'hero.greetingSuffix')}
       </span>
     </span>
 
@@ -43,13 +45,13 @@ const cursorPosClasses = ['hero-cursor-1', 'hero-cursor-2', 'hero-cursor-3', 'he
 
     <div class="hero-fade-late mt-5 flex flex-wrap items-center justify-center gap-3">
       <Button href={hero.primaryCta.href}>
-        {hero.primaryCta.label}
+        {t(lang, 'hero.primaryCta')}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M7 17 17 7M8 7h9v9" />
         </svg>
       </Button>
-      <Button href={hero.secondaryCta.href} variant="ghost">
-        {hero.secondaryCta.label}
+      <Button href={localePath(hero.secondaryCta.href, lang)} variant="ghost">
+        {t(lang, 'hero.secondaryCta')}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M7 17 17 7M8 7h9v9" />
         </svg>

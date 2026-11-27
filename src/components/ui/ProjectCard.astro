@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 
-const { project, index = 0, variant = 'stack' } = Astro.props;
+const { project, index = 0, variant = 'stack', hrefPrefix = '' } = Astro.props;
 
 const initialsOf = (name) => {
   const words = name.split(/\s+/).filter(Boolean);
@@ -13,13 +13,14 @@ const name = project.shortName;
 const initials = initialsOf(name);
 const shortCategories = project.categories.slice(0, 2);
 const tileAngle = `${120 + ((index * 23) % 60)}deg`;
+const href = `${hrefPrefix}/works/${project.slug}`;
 ---
 
 {
   variant === 'works' ? (
     <li data-work-card data-type={project.type}>
       <a
-        href={`/works/${project.slug}`}
+        href={href}
         aria-label={`${name}, ${project.type}`}
         class="group block overflow-hidden rounded-media focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
       >
@@ -30,21 +31,21 @@ const tileAngle = `${120 + ((index * 23) % 60)}deg`;
               alt=""
               widths={[480, 960]}
               sizes="(min-width: 768px) 50vw, 100vw"
-              class="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-motion [@media(hover:hover)]:group-hover:scale-[1.03]"
+              class="size-full object-cover motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-motion [@media(hover:hover)]:group-hover:scale-[1.03]"
             />
           ) : (
             <div
               aria-hidden="true"
               style={`--tile-angle:${tileAngle}`}
-              class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface),color-mix(in_srgb,var(--surface),var(--fg)_6%))] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-motion [@media(hover:hover)]:group-hover:scale-[1.03]"
+              class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))] motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-motion [@media(hover:hover)]:group-hover:scale-[1.03]"
             />
           )}
-          <div class="pointer-events-none absolute inset-x-3 bottom-3 flex">
-            <span class="inline-flex max-w-full items-center gap-2 rounded-pill border border-line bg-surface/90 px-3 py-1 text-xs">
-              <span class="shrink-0 font-heading font-bold text-fg">{name}</span>
+          <div class="pointer-events-none absolute inset-x-4 bottom-4 flex">
+            <span class="inline-flex max-w-full items-center gap-2 rounded-pill bg-ink px-3.5 py-2 text-sm">
+              <span class="shrink-0 font-sans font-semibold text-fg">{name}</span>
               {shortCategories.length > 0 && (
                 <>
-                  <span aria-hidden="true" class="size-1 shrink-0 rounded-pill bg-accent-text" />
+                  <span aria-hidden="true" class="text-muted">·</span>
                   <span class="truncate text-muted">{shortCategories.join(', ')}</span>
                 </>
               )}
@@ -57,43 +58,54 @@ const tileAngle = `${120 + ((index * 23) % 60)}deg`;
     <li
       data-stack-card
       style={`--i:${index}`}
-      class="group-data-[stack=on]/stack:sticky group-data-[stack=on]/stack:top-[calc(var(--stack-top)_+_var(--i)_*_var(--stack-strip))]"
+      class="mb-4 last:mb-0 min-[720px]:mb-5 group-data-[stack=on]/stack:sticky group-data-[stack=on]/stack:top-[calc(var(--stack-top)_+_var(--i)_*_var(--stack-strip))]"
     >
       <a
-        href={`/works/${project.slug}`}
-        class="relative block origin-top overflow-hidden rounded-card border border-line bg-surface will-change-transform [transform:scale(var(--stack-scale,1))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+        href={href}
+        class="relative flex origin-top flex-col gap-3 overflow-hidden rounded-card border border-line bg-surface p-4 shadow-stack-card will-change-transform [transform:scale(var(--stack-scale,1))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
       >
-        <div class="flex min-h-[var(--stack-strip)] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
-          <span class="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-pill border border-line bg-ink font-heading text-xs font-bold text-muted">
+        <div class="flex min-h-11 items-center gap-3">
+          <span class="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-pill bg-surface-2 font-display text-xs font-bold text-fg">
             <span aria-hidden="true">{initials}</span>
             {project.icon && <Image src={project.icon} alt="" class="absolute inset-0 size-full object-cover" />}
           </span>
-          <h3 class="min-w-0 font-heading text-lg font-bold">{name}</h3>
-          <ul class="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
-            {project.categories.map((category) => (
-              <li class="rounded-pill border border-line px-3 py-1 text-xs text-muted">{category}</li>
-            ))}
-          </ul>
+          <h3 class="min-w-0 flex-1 font-display text-stack-title leading-hero font-bold tracking-hero text-fg">
+            {name}
+          </h3>
+          {project.categories.length > 0 && (
+            <ul class="flex shrink-0 flex-wrap justify-end gap-2">
+              {project.categories.map((category, catIndex) => (
+                <li
+                  class:list={[
+                    'font-sans text-stack-tag whitespace-nowrap text-fg',
+                    catIndex > 0 && 'hidden sm:inline',
+                  ]}
+                >
+                  {category}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <div class="px-3 pb-3">
-          <div class="relative grid aspect-card place-items-center overflow-hidden rounded-field border border-line bg-ink">
-            {project.cover ? (
-              <Image
-                src={project.cover}
-                alt={`${name} cover`}
-                widths={[640, 1024]}
-                sizes="(min-width: 1024px) 1000px, 100vw"
-                class="absolute inset-0 size-full object-cover"
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                style={`--tile-angle:${tileAngle}`}
-                class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface),color-mix(in_srgb,var(--surface),var(--fg)_6%))]"
-              />
-            )}
-          </div>
+
+        <div class="relative grid aspect-card place-items-center overflow-hidden rounded-field border border-line bg-ink">
+          {project.cover ? (
+            <Image
+              src={project.cover}
+              alt={`${name} cover`}
+              widths={[640, 1120]}
+              sizes="(min-width: 1280px) 1078px, 100vw"
+              class="absolute inset-0 size-full object-cover"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              style={`--tile-angle:${tileAngle}`}
+              class="size-full bg-[linear-gradient(var(--tile-angle),var(--surface-2),var(--surface))]"
+            />
+          )}
         </div>
+
         <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-shade [opacity:var(--stack-dim,0)]" />
       </a>
     </li>
