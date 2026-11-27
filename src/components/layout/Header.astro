@@ -18,14 +18,14 @@ const navItems = [
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text';
-const navLink = `inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-sm font-medium text-muted hover:text-fg aria-[current=page]:font-bold aria-[current=page]:text-fg motion-safe:transition-colors ${focusRing}`;
+const navLink = `inline-flex min-h-11 items-center rounded-pill px-2.5 lg:px-3 font-sans text-sm font-medium text-muted hover:text-fg aria-[current=page]:font-bold aria-[current=page]:text-fg motion-safe:transition-colors ${focusRing}`;
 const glide = 'motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-motion';
 
 const brandBase = site.name.endsWith('.') ? site.name.slice(0, -1) : site.name;
 const brandDot = site.name.endsWith('.') ? '.' : '';
 
 const barClass = [
-  'pointer-events-auto relative isolate mx-auto flex max-w-inner items-center justify-between gap-3 py-2',
+  'pointer-events-auto relative isolate mx-auto flex max-w-inner items-center justify-between gap-2 py-2 lg:grid lg:grid-cols-(--columns-header) lg:gap-3',
   "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-surface before:opacity-0 before:backdrop-blur-pill before:content-[''] before:[clip-path:inset(0_50%_round_var(--radius-pill))]",
   'supports-[backdrop-filter:blur(1px)]:before:bg-surface/72',
   'group-data-scrolled/header:before:opacity-100 group-data-scrolled/header:before:[clip-path:inset(0_var(--pill-inset,0px)_round_var(--radius-pill))]',
@@ -43,7 +43,7 @@ const barClass = [
     <a
       href={localePath('/', lang)}
       class:list={[
-        'inline-flex min-h-11 shrink-0 items-center rounded-pill font-display text-lg font-extrabold tracking-tight text-fg',
+        'inline-flex min-h-11 shrink-0 items-center rounded-pill font-display text-lg font-extrabold tracking-tight text-fg lg:justify-self-start',
         glide,
         'group-data-scrolled/header:translate-x-[calc(var(--pill-inset,0px)+var(--space-4))]',
         focusRing,
@@ -52,8 +52,8 @@ const barClass = [
       {brandBase}{brandDot && <span class="text-accent-text">{brandDot}</span>}
     </a>
 
-    <nav aria-label="Primary" class="relative z-10 hidden md:block">
-      <ul class="flex items-center gap-1">
+    <nav aria-label="Primary" class="relative z-10 hidden md:block lg:justify-self-center">
+      <ul class="flex items-center gap-0.5 lg:gap-1">
         {
           navItems.map((item) => (
             <li>
@@ -72,7 +72,7 @@ const barClass = [
 
     <div
       class:list={[
-        'flex items-center gap-2',
+        'flex items-center gap-2 lg:justify-self-end',
         glide,
         'group-data-scrolled/header:translate-x-[calc(var(--pill-inset,0px)*-1-var(--space-2))]',
       ]}
@@ -99,11 +99,11 @@ const barClass = [
       >
         <span
           aria-hidden="true"
-          class="absolute right-3 left-3 top-4 h-0.5 rounded-pill bg-current motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-motion group-aria-expanded/burger:translate-y-1 group-aria-expanded/burger:rotate-45"
+          class="absolute right-3 left-3 top-1/2 -mt-px h-0.5 -translate-y-1.25 rounded-pill bg-current motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-motion group-aria-expanded/burger:translate-y-0 group-aria-expanded/burger:rotate-45"
         ></span>
         <span
           aria-hidden="true"
-          class="absolute right-3 left-3 bottom-4 h-0.5 rounded-pill bg-current motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-motion group-aria-expanded/burger:-translate-y-1 group-aria-expanded/burger:-rotate-45"
+          class="absolute right-3 left-3 top-1/2 -mt-px h-0.5 translate-y-1.25 rounded-pill bg-current motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-motion group-aria-expanded/burger:translate-y-0 group-aria-expanded/burger:-rotate-45"
         ></span>
       </button>
     </div>

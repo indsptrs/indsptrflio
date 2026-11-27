@@ -179,6 +179,7 @@
   --container-inner: 1280px;
   --container-hero: 1120px;
   --container-portrait-sm: 340px;
+  --columns-header: minmax(0, 1fr) auto minmax(0, 1fr);
 
   --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
   --text-sm: 0.875rem;
