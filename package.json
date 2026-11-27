@@ -10,9 +10,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "lint": "node --check scripts/check-data.mjs astro.config.mjs",
+    "lint": "node --check scripts/check-data.mjs scripts/check-site.mjs astro.config.mjs",
     "check:data": "node scripts/check-data.mjs",
     "check:data:strict": "node scripts/check-data.mjs --strict",
+    "check:site": "node scripts/check-site.mjs",
     "test:contact": "node scripts/test-contact.mjs"
   },
   "dependencies": {

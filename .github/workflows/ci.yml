@@ -35,6 +35,9 @@ jobs:
       - name: Build site
         run: npm run build
 
+      - name: Verify built site output
+        run: npm run check:site
+
       - name: Print dist/_astro bundle size
         run: |
           if [ -d "dist/_astro" ]; then

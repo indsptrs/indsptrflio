@@ -1,6 +1,7 @@
 export const CONTACT_INTERESTS = ['UI/UX Design', 'Web Design', 'Mobile App', 'Something else'];
 
 export const site = {
+  indexable: false,
   name: 'INDRA.',
   ownerName: 'Indra Putra Setiyawan',
   role: 'UI/UX Designer',
